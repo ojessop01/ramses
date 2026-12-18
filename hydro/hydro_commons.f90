@@ -13,15 +13,15 @@ end module hydro_commons
 
 module const
   use amr_parameters
-  real(dp)::bigreal = 1.0d+30
-  real(dp)::zero = 0
-  real(dp)::one = 1
-  real(dp)::two = 2
-  real(dp)::three = 3
-  real(dp)::four = 4
-  real(dp)::two3rd = 2/3d0
-  real(dp)::half = 1/2d0
-  real(dp)::third = 1/3d0
-  real(dp)::forth = 1/4d0
-  real(dp)::sixth = 1/6d0
+  real(dp),parameter::bigreal = 1.0_dp*1.0d+30
+  real(dp),parameter::zero = 0.0_dp
+  real(dp),parameter::one = 1.0_dp
+  real(dp),parameter::two = 2.0_dp
+  real(dp),parameter::three = 3.0_dp
+  real(dp),parameter::four = 4.0_dp
+  real(dp),parameter::two3rd = 2.0_dp/3.0_dp
+  real(dp),parameter::half = 1.0_dp/2.0_dp
+  real(dp),parameter::third = 1.0_dp/3.0_dp
+  real(dp),parameter::forth = 1.0_dp/4.0_dp
+  real(dp),parameter::sixth = 1.0_dp/6.0_dp
 end module const
