@@ -339,8 +339,8 @@ subroutine trace1d(q,dq,qm,qp,dx,dt,ngrid)
                  u   = q(l,i,j,k,iu)
                  dax = dq(l,i,j,k,n,1)    ! TVD slopes
                  sa0 = -u*dax             ! Source terms
-                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half*lor   ! Right state
-                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half*lor   ! Left state
+                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half   ! Right state
+                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half   ! Left state
               end do
            end do
         end do
@@ -586,10 +586,10 @@ subroutine trace2d(q,dq,qm,qp,dx,dy,dt,ngrid)
                  dax = dq(l,i,j,k,n,1)    ! TVD slopes
                  day = dq(l,i,j,k,n,2)
                  sa0 = -u*dax-v*day       ! Source terms
-                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half*lor   ! Right state
-                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half*lor   ! Left state
-                 qp(l,i,j,k,n,2) = a - half*day + sa0*dtdy*half*lor   ! Top state
-                 qm(l,i,j,k,n,2) = a + half*day + sa0*dtdy*half*lor   ! Bottom state
+                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half   ! Right state
+                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half   ! Left state
+                 qp(l,i,j,k,n,2) = a - half*day + sa0*dtdy*half   ! Top state
+                 qm(l,i,j,k,n,2) = a + half*day + sa0*dtdy*half   ! Bottom state
               end do
            end do
         end do
@@ -890,7 +890,7 @@ subroutine  trace3d(q,dq,qm,qp,dx,dy,dz,dt,ngrid)
               endif
 
               velsq=qp(l,i,j,k,iu,3)**2+qp(l,i,j,k,iv,3)**2+qp(l,i,j,k,iw,3)**2
-              if ((velsq>1d0) .or.(qp(l,i,j,k,ir,2)<0d0).or.(qp(l,i,j,k,ip,2)<0d0)) then
+              if ((velsq>=1d0) .or.(qp(l,i,j,k,ir,3)<0d0).or.(qp(l,i,j,k,ip,3)<0d0)) then
                  qp(l,i,j,k,ir:ip,1)=q(l,i,j,k,ir:ip)
                  qm(l,i,j,k,ir:ip,1)=q(l,i,j,k,ir:ip)
                  qp(l,i,j,k,ir:ip,2)=q(l,i,j,k,ir:ip)
@@ -928,12 +928,12 @@ subroutine  trace3d(q,dq,qm,qp,dx,dy,dz,dt,ngrid)
                  day = dq(l,i,j,k,n,2)
                  daz = dq(l,i,j,k,n,3)
                  sa0 = -u*dax-v*day-w*daz     ! Source terms
-                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half*lor  ! Right state
-                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half*lor  ! Left state
-                 qp(l,i,j,k,n,2) = a - half*day + sa0*dtdy*half*lor  ! Bottom state
-                 qm(l,i,j,k,n,2) = a + half*day + sa0*dtdy*half*lor  ! Upper state
-                 qp(l,i,j,k,n,3) = a - half*daz + sa0*dtdz*half*lor  ! Front state
-                 qm(l,i,j,k,n,3) = a + half*daz + sa0*dtdz*half*lor  ! Back state
+                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half  ! Right state
+                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half  ! Left state
+                 qp(l,i,j,k,n,2) = a - half*day + sa0*dtdy*half  ! Bottom state
+                 qm(l,i,j,k,n,2) = a + half*day + sa0*dtdy*half  ! Upper state
+                 qp(l,i,j,k,n,3) = a - half*daz + sa0*dtdz*half  ! Front state
+                 qm(l,i,j,k,n,3) = a + half*daz + sa0*dtdz*half  ! Back state
               end do
            end do
         end do
@@ -1532,17 +1532,21 @@ subroutine Newton_Raphson_Mignone(D,M,E,gamma,R)
   real(dp)::f_Mignone,f_prim_Mignone
   real(dp)::epsilon,Delta
   real(dp)::D,E,Eprim,M,gamma
+  integer::niter
+  integer,parameter::niter_max=100
 
   !initial guess
-  Delta = 16.0d0*E**2-12d0*M**2
+  Delta = max(16.0d0*E**2-12d0*M**2, 0.0d0)
   R = (4d0*E+sqrt(Delta))/6d0
   !Switch to prime variables
   R=R-D ; Eprim=E-D
   !NR loop
   epsilon=1.
-  do while (abs(epsilon)>1d-10)
+  niter=0
+  do while (abs(epsilon)>1d-10 .and. niter<niter_max .and. abs(R)>1d-30)
      epsilon=f_Mignone(R,D,M,Eprim,gamma)/f_prim_Mignone(R,D,M,Eprim,gamma)/R
      R=R*(1d0-epsilon)
+     niter=niter+1
   enddo
 
 
@@ -1596,7 +1600,7 @@ function f_prim_Mignone(R,D,M,Eprim,gamma)
      dv2dR=-2d0*M**2/(R+D)**3
 
      dxsidR=1d0/lor**2-lor/2d0*(D+2d0*lor*xsi)*dv2dR
-     drhodR=D*lor/2d0*dv2dR
+     drhodR=-D*lor/2d0*dv2dR
 
      dpdR=dpdxsi*dxsidR+dpdrho*drhodR
   else

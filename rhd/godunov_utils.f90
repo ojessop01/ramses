@@ -66,8 +66,8 @@ subroutine hydro_refine(ug,um,ud,ok,nn)
 
            ! x direction
            qvarg(3)=ug(k,2) ; qvarm(3)=um(k,2)  ; qvard(3)=ud(k,2)
-           qvarg(4)=ug(k,3) ; qvarm(4)=um(k,3)  ; qvard(3)=ud(k,3)
-           qvarg(5)=ug(k,4) ; qvarm(5)=um(k,4)  ; qvard(3)=ud(k,4)
+           qvarg(4)=ug(k,3) ; qvarm(4)=um(k,3)  ; qvard(4)=ud(k,3)
+           qvarg(5)=ug(k,4) ; qvarm(5)=um(k,4)  ; qvard(5)=ud(k,4)
            call find_speed_info(qvarg,vg)
            call find_speed_info(qvarm,vm)
            call find_speed_info(qvard,vd)
@@ -80,8 +80,8 @@ subroutine hydro_refine(ug,um,ud,ok,nn)
 
            ! y direction
            qvarg(3)=ug(k,3) ; qvarm(3)=um(k,3)  ; qvard(3)=ud(k,3)
-           qvarg(4)=ug(k,2) ; qvarm(4)=um(k,2)  ; qvard(3)=ud(k,2)
-           qvarg(5)=ug(k,4) ; qvarm(5)=um(k,4)  ; qvard(3)=ud(k,4)
+           qvarg(4)=ug(k,2) ; qvarm(4)=um(k,2)  ; qvard(4)=ud(k,2)
+           qvarg(5)=ug(k,4) ; qvarm(5)=um(k,4)  ; qvard(5)=ud(k,4)
            call find_speed_info(qvarg,vg)
            call find_speed_info(qvarm,vm)
            call find_speed_info(qvard,vd)
@@ -95,8 +95,8 @@ subroutine hydro_refine(ug,um,ud,ok,nn)
 
            ! z direction
            qvarg(3)=ug(k,4) ; qvarm(3)=um(k,4)  ; qvard(3)=ud(k,4)
-           qvarm(4)=ug(k,3) ; qvarm(4)=um(k,3)  ; qvard(3)=ud(k,3)
-           qvard(5)=ug(k,2) ; qvarm(5)=um(k,2)  ; qvard(3)=ud(k,2)
+           qvarg(4)=ug(k,3) ; qvarm(4)=um(k,3)  ; qvard(4)=ud(k,3)
+           qvarg(5)=ug(k,2) ; qvarm(5)=um(k,2)  ; qvard(5)=ud(k,2)
            call find_speed_info(qvarg,vg)
            call find_speed_info(qvarm,vm)
            call find_speed_info(qvard,vd)
@@ -115,9 +115,9 @@ subroutine hydro_refine(ug,um,ud,ok,nn)
   if(err_grad_lor >= 0.)then
 
         do k=1,nn
-           lorg=(1.-ug(k,2)**2-ug(k,3)**2-ug(k,4)**4)**(-1./2.)
-           lorm=(1.-um(k,2)**2-um(k,3)**2-um(k,4)**4)**(-1./2.)
-           lord=(1.-ud(k,2)**2-ud(k,3)**2-ud(k,4)**4)**(-1./2.)
+           lorg=(1.-ug(k,2)**2-ug(k,3)**2-ug(k,4)**2)**(-1./2.)
+           lorm=(1.-um(k,2)**2-um(k,3)**2-um(k,4)**2)**(-1./2.)
+           lord=(1.-ud(k,2)**2-ud(k,3)**2-ud(k,4)**2)**(-1./2.)
            error=2.0d0*MAX( &
                 & ABS((lord-lorm)/(lord +lorm )) , &
                 & ABS((lorg-lorm)/(lorg+lorm  )))
@@ -176,7 +176,7 @@ subroutine riemann_hllc(qleft,qright,fgdnv)
   vlsq   =vnl**2+vp1l**2+vp2l**2
   vrsq   =vnr**2+vp1r**2+vp2r**2
   vplsq  =vp1l**2+vp2l**2
-  vprsq  =vp1l**2+vp2l**2
+  vprsq  =vp1r**2+vp2r**2
 
   ! lorentz factors
   lorl=(1.0d0-vlsq)**(-1./2.)
@@ -328,7 +328,7 @@ subroutine riemann_hll(qleft,qright,fgdnv)
   vlsq   =vnl**2+vp1l**2+vp2l**2
   vrsq   =vnr**2+vp1r**2+vp2r**2
   vplsq  =vp1l**2+vp2l**2
-  vprsq  =vp1l**2+vp2l**2
+  vprsq  =vp1r**2+vp2r**2
 
 
   ! lorentz factors
@@ -339,7 +339,7 @@ subroutine riemann_hll(qleft,qright,fgdnv)
   !wave speeds
 
   factorl = cfleft *(sqrt(1.0d0-vnl**2-cfleft**2 *vplsq))/lorl
-  factorr = cfright*(sqrt(1.0d0-vnl**2-cfright**2*vprsq))/lorr
+  factorr = cfright*(sqrt(1.0d0-vnr**2-cfright**2*vprsq))/lorr
 
   lleftp =(vnl*(1.0d0- cfleft**2) +factorl)/(1.0d0- cfleft**2*vlsq)
   lleftm =(vnl*(1.0d0- cfleft**2) -factorl)/(1.0d0- cfleft**2*vlsq)

@@ -60,7 +60,7 @@ subroutine condinit(x,u,dx,nn)
      u(i,5)=lor**2*q(i,1)*h-q(i,5)
     !passive scalars
      do ivar=6,nvar
-        u(1:nn,ivar)=q(1:nn,1)*q(1:nn,ivar)*lor
+        u(i,ivar)=q(i,1)*q(i,ivar)*lor
      end do
 
   end do

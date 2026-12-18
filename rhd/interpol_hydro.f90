@@ -395,7 +395,7 @@ subroutine interpol_hydro(u1,u2,nn)
      do ind=1,twotondim
         do i=1,nn
            if (eos_rhd .eq. 'TM') then
-              tau=u2(i,ind,5)*(u2(i,ind,5)+2d0)/(3d0*u2(i,ind,5)+1d0)
+              tau=u2(i,ind,5)*(u2(i,ind,5)+2d0)/(3d0*(u2(i,ind,5)+1d0))
            else
               tau=u2(i,ind,5)*(gamma-1d0)
               !              h=1.0d0+gamma*getx(i)/dble(twotondim)
