@@ -13,8 +13,10 @@ extern "C" int aton_init_gpu_(const int* allow_gpu_overload) {
   int mpi_size, mpi_rank;
   MPI_Comm_size(MPI_COMM_WORLD, &mpi_size);
   MPI_Comm_rank(MPI_COMM_WORLD, &mpi_rank);
-  int gpu_device_count;
-  cudaGetDeviceCount(&gpu_device_count);
+  int gpu_device_count = 0;
+  if (cudaGetDeviceCount(&gpu_device_count) != cudaSuccess) {
+    gpu_device_count = 0;
+  }
 
   char my_hostname[HOSTNAME_BUFFER_SIZE] = {0};
   if (gethostname(my_hostname, HOSTNAME_BUFFER_SIZE) != 0) {
@@ -55,6 +57,11 @@ extern "C" int aton_init_gpu_(const int* allow_gpu_overload) {
   all_hostnames = NULL;
 
   fprintf(stderr, "%d mpi processes on hostname '%s'.\n", count, my_hostname);
+
+  if (gpu_device_count <= 0) {
+    fprintf(stderr, "initdevice.c error: no CUDA GPU devices found on hostname '%s'.\n", my_hostname);
+    return 0;
+  }
 
   if (count > gpu_device_count) {
     fprintf(stderr, "initdevice.c warning: %d mpi processes on hostname '%s' but "

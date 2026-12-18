@@ -61,9 +61,9 @@ subroutine rad_step(time_step_user)
   hubblet=h0*3.2408608e-20*HsurH0(1.0/aexp-1.,omega_m,omega_l,1.-omega_m-omega_l)
 
   ! Choose the radiation time step.
-  deltat=cfl*dx/c_light/3.
-  num_steps=time_step_s/deltat
-  num_steps=max(num_steps, 1)
+  deltat=cfl*dx/c_light/3.0d0
+  num_steps=max(ceiling(time_step_s/deltat), 1)
+  deltat=time_step_s/dble(num_steps)
 
   if (myid.eq.1) then
      write(*,*) 'Starting ATON radiation step:'
@@ -88,9 +88,9 @@ subroutine rad_step(time_step_user)
   call fill_cpu_field_from_hydro(dx)
 
   if (rad_aton_version.eq.'gpu') then
-     call aton_gpu_loop(num_steps,dx,deltat)
+     call aton_gpu_loop(num_steps,dx,deltat,hubblet)
   else
-     call aton_cpu_loop(num_steps,dx,deltat)
+     call aton_cpu_loop(num_steps,dx,deltat,hubblet)
   end if
 
   call timer_start(mpi_timer)
@@ -109,13 +109,14 @@ subroutine rad_step(time_step_user)
 
 end subroutine rad_step
 
-subroutine aton_cpu_loop(num_steps,dx,deltat)
+subroutine aton_cpu_loop(num_steps,dx,deltat,hubblet)
   use radiation_commons
   use data_common
   implicit none
   integer::num_steps,i
   real(kind=8)::deltat
   real(kind=8)::dx
+  real(kind=8)::hubblet
 
   !call aton_validate(myid, c_light, cpu_e, cpu_d, cpu_t, cpu_x, cpu_f)
 
@@ -143,7 +144,7 @@ subroutine aton_cpu_loop(num_steps,dx,deltat)
      call timer_start(aton_timer)
      call aton_cpu_rad( &
           & myid, &
-          & c_light,dx,deltat,rad_num_sources,fudgecool,aexp,0d0, &
+          & c_light,dx,deltat,rad_num_sources,fudgecool,aexp,hubblet, &
           & cpu_e, cpu_d, cpu_t, cpu_x, cpu_photon_source, cpu_f, &
           & cpu_spos, cpu_s)
      call timer_stop(aton_timer)
@@ -156,13 +157,14 @@ subroutine aton_cpu_loop(num_steps,dx,deltat)
 
 end subroutine aton_cpu_loop
 
-subroutine aton_gpu_loop(num_steps,dx,deltat)
+subroutine aton_gpu_loop(num_steps,dx,deltat,hubblet)
   use radiation_commons
   use data_common
   implicit none
   integer::num_steps,i
   real(kind=8)::deltat
   real(kind=8)::dx
+  real(kind=8)::hubblet
 
   call timer_start(full_memory_timer)
   call aton_cpu_to_gpu_full(cpu_e,cpu_f,cpu_x,cpu_t,cpu_d,cpu_s,cpu_spos,rad_num_sources,cpu_photon_source)
@@ -197,7 +199,7 @@ subroutine aton_gpu_loop(num_steps,dx,deltat)
      call timer_inc_count(boundary_memory_timer, -1)
 
      call timer_start(aton_timer)
-     call aton_gpu_step(c_light,dx,deltat,rad_num_sources,fudgecool,aexp,0d0)
+     call aton_gpu_step(c_light,dx,deltat,rad_num_sources,fudgecool,aexp,hubblet)
      call timer_stop(aton_timer)
      call timer_inc_count(aton_timer, -1)
 

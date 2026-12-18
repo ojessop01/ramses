@@ -141,7 +141,6 @@ subroutine process_particle(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   real(dp),dimension(1:nvector,1:ndim),save::x0
   integer ,dimension(1:nvector),save::ind_cell
   integer ,dimension(1:nvector,1:threetondim),save::nbors_father_cells
-  integer ,dimension(1:nvector,1:twotondim),save::nbors_father_grids
   ! Particle based arrays
   integer,dimension(1:nvector),save::igrid_son,ind_son
   integer,dimension(1:nvector),save::list1
@@ -180,7 +179,7 @@ subroutine process_particle(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
   do i=1,ng
      ind_cell(i)=father(ind_grid(i))
   end do
-  call get3cubefather(ind_cell,nbors_father_cells,nbors_father_grids,ng,ilevel)
+  call get3cubefather(ind_cell,nbors_father_cells,ng,ilevel)
 
   ! Rescale position at level ilevel
   do idim=1,ndim
@@ -259,7 +258,7 @@ subroutine process_particle(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
 
         ! Move up to levelmin.
         do i = 1,ilevel-levelmin
-           indp(j) = father(indp(j))
+           indp(j) = father(mod(indp(j)-ncoarse-1,ngridmax)+1)
         end do
 
      end if
@@ -286,14 +285,16 @@ subroutine process_particle(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
      if(ok(j))then
         age = t - tp(ind_part(j)) ! Age at the end of the step.
         ageprime = age - dteff(j) ! Age at the start of the step.
-        fraction = 0.0
-        if (ageprime.lt.0) then
-           ! The star was formed mid step.
-           fraction = age/dteff(j)
-        else if (ageprime.lt.t0) then
-           ! The star was formed before the current step and either dies mid
-           ! step or later.
-           fraction = min((t0-ageprime)/dteff(j), 1.0)
+        fraction = 0.0d0
+        if (dteff(j).gt.0.0d0 .and. age.gt.0.0d0) then
+           if (ageprime.lt.0.0d0) then
+              ! The star was formed mid step.
+              fraction = min(age/dteff(j), 1.0d0)
+           else if (ageprime.lt.t0) then
+              ! The star was formed before the current step and either dies mid
+              ! step or later.
+              fraction = min((t0-ageprime)/dteff(j), 1.0d0)
+           end if
         end if
 
         mass = mp(ind_part(j)) * scale_d * scale_l**3  ! [g]
