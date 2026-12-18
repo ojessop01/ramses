@@ -38,14 +38,14 @@ subroutine find_unitk(i,j,k,limit,unitk)
    real (kind=dp), intent(out) :: unitk(1:NDIM)
 
    ii = i
-   if (i > limit) ii = TURB_GS - i
+   if (i > limit) ii = i - TURB_GS
 #if NDIM>1
    jj = j
-   if (j > limit) jj = TURB_GS - j
+   if (j > limit) jj = j - TURB_GS
 #endif
 #if NDIM>2
    kk = k
-   if (k > limit) kk = TURB_GS - k
+   if (k > limit) kk = k - TURB_GS
 #endif
 
 #if NDIM==1
@@ -176,7 +176,7 @@ subroutine gaussian_cmplx(G)
          Rnd(1) = 2.0 * Rnd(1) - 1.0
          Rnd(2) = 2.0 * Rnd(2) - 1.0
          w = Rnd(1)**2 + Rnd(2)**2
-         if (w<1.0) exit
+         if (w > 0.0_dp .and. w < 1.0_dp) exit
       end do
       w = sqrt( (-2.0 * log( w ) ) / w )
 
@@ -196,7 +196,7 @@ subroutine gaussian_cmplx(G)
 !          Rnd(1) = 2.0 * Rnd(1) - 1.0
 !          Rnd(2) = 2.0 * Rnd(2) - 1.0
 !          w = Rnd(1)**2 + Rnd(2)**2
-!          if (w<1.0) exit
+!          if (w > 0.0_dp .and. w < 1.0_dp) exit
 !       end do
 !       w = sqrt( (-2.0 * log( w ) ) / w )
 !
@@ -590,17 +590,10 @@ subroutine turb_force_calc(afield, ncache, x_cell, rho, aturb)
       end if
    end do
 
-   ! Find ids of top left and bottom right corner of encompassing cube
-   ! These can be the same if a particle is right on the boundary, but won't
-   ! affect the result.
-   bmin(:,1:nok) = floor(r(:,1:nok))
-   bmax(:,1:nok) = ceiling(r(:,1:nok))
-
-   ! Right-hand edge is equal to left-hand edge (periodic),
-   ! which gives TURB_GS + 1 interpolation points
-   where (bmin(:,1:nok)==TURB_GS) bmin(:,1:nok)=0
-                                    ! this only happens for r==TURB_GS
-   where (bmax(:,1:nok)==TURB_GS) bmax(:,1:nok)=0
+   ! Find ids of top left and bottom right corner of encompassing cube,
+   ! wrapping periodically into [0, TURB_GS-1].
+   bmin(:,1:nok) = modulo(floor(r(:,1:nok)), TURB_GS)
+   bmax(:,1:nok) = modulo(ceiling(r(:,1:nok)), TURB_GS)
 
    dr1(:,1:nok) = r(:,1:nok) - real(floor(r(:,1:nok)),dp)
    dr2(:,1:nok) = 1.0_dp - dr1(:,1:nok)
@@ -788,8 +781,8 @@ subroutine kiss64_double(N, s, out_array)
    ! double-precision real in [1,2); subtracting 1 gives a uniform variate in
    ! [0,1). The int64 pattern is always a *double*, so the reinterpretation must
    ! use a double-precision mold even when out_array is single precision.
-   int_array = iand(int_array, z'FFFFFFFFFFFFF')
-   int_array = ieor(int_array, z'3FF0000000000000')
+   int_array = iand(int_array, int(z'FFFFFFFFFFFFF', ILP))
+   int_array = ieor(int_array, int(z'3FF0000000000000', ILP))
 #ifdef DOUBLE_PRECISION
    out_array = transfer(int_array, out_array) - 1.0_dp
 #else
