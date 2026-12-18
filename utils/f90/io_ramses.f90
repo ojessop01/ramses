@@ -54,8 +54,8 @@ contains
     integer::ind,ipos
     integer::ngridmax,icpu,ncpu_read
     integer::itop
-    real::boxlen
-    real::t
+    real(kind=8)::boxlen
+    real(kind=8)::t
     integer::ngridtot
     integer::nvarh
     integer::nboundary,ngrid_current
@@ -1690,6 +1690,7 @@ contains
        npartnow=npartnow+npart
        deallocate(xdp)
        deallocate(idp)
+       deallocate(ishort)
 
     end do
     ! End loop over cpu
@@ -1840,6 +1841,7 @@ contains
     character(LEN=5)::ncharcpu,nchar
     real(kind=8),dimension(:),allocatable::xdp
     integer,dimension(:)  ,allocatable::idp
+    integer(1),dimension(:),allocatable::ishort
     real(kind=8),dimension(1:3)::xcc
 
     integer::npart_tot,nsink_tot,nstar_tot,npart,nsink,ipa
@@ -1918,6 +1920,7 @@ contains
        ! Read Part position
        allocate(xdp(1:npart))
        allocate(idp(1:npart))
+       allocate(ishort(1:npart))
        do i=1,ndim
           read(12)xdp
           xpart(npartnow+1:npartnow+npart,i)=xdp(1:npart)
@@ -1927,13 +1930,15 @@ contains
           read(12)xdp
           vpart(npartnow+1:npartnow+npart,i)=xdp(1:npart)
        end do
-       ! Read Part mass, id and level
+       ! Read Part mass, id, level, family and tag
        read(12)xdp
        mpart(npartnow+1:npartnow+npart)=xdp(1:npart)
        read(12)idp
        idpart(npartnow+1:npartnow+npart)=idp(1:npart)
        read(12)idp
        levpart(npartnow+1:npartnow+npart)=idp(1:npart)
+       read(12)ishort
+       read(12)ishort
        if(sink.or.star)then
           read(12)xdp
           age(npartnow+1:npartnow+npart)=xdp(1:npart)
@@ -1946,6 +1951,7 @@ contains
        npartnow=npartnow+npart
        deallocate(xdp)
        deallocate(idp)
+       deallocate(ishort)
 
     end do
     ! End loop over cpu

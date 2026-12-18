@@ -3,7 +3,7 @@ BINDIR=.
 
 # gfortran configuration
 F90=gfortran
-CFLAGS=-w -ffree-line-length-none -std=f2008 -Ofast -Wall -x f95-cpp-input
+CFLAGS=-ffree-line-length-none -std=f2008 -Ofast -Wall -x f95-cpp-input
 
 # ifort configuration
 #F90=ifort
@@ -31,28 +31,28 @@ amr2cube: $(MODOBJ) amr2cube.o
 ramses2tipsy: $(MODOBJ) ramses2tipsy.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
 
-part2map: $(MODOBJ) utils.o part2map.o
+part2map: $(MODOBJ) part2map.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
-part2cube: $(MODOBJ) utils.o part2cube.o
+part2cube: $(MODOBJ) part2cube.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
-part2prof: $(MODOBJ) utils.o part2prof.o
+part2prof: $(MODOBJ) part2prof.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
 part2cylprof: part2cylprof.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
-part2list: $(MODOBJ) utils.o part2list.f90
+part2list: $(MODOBJ) part2list.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
 
-partcenter: $(MODOBJ) utils.o partcenter.f90
+partcenter: $(MODOBJ) partcenter.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
-part2birth: $(MODOBJ) utils.o part2birth.f90
+part2birth: $(MODOBJ) part2birth.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
-part2sfr: $(MODOBJ) part2sfr.f90
+part2sfr: $(MODOBJ) part2sfr.o
 	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
-getstarlist:  $(MODOBJ) getstarlist.f90
-	 $(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
+getstarlist: $(MODOBJ) getstarlist.o
+	$(F90) $(LFLAGS) $^ -o $(BINDIR)/$@
 
 # Make a specific object file
 %.o: %.f90
 	$(F90) $(CFLAGS) -c $^ -o $@
 clean:
-	rm *.o *.mod
+	rm -f *.o *.mod

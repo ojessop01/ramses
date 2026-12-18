@@ -262,12 +262,15 @@ ifeq ($(USE_TURB),1)
    # readme install instructions
    FFTW_DIR ?= $(HOME)/local
    LIBS_TURB = -L$(FFTW_DIR)/lib -lfftw3
-   LIBS_OBJ_TURB = -I$(FFTW_DIR)/include -lfftw3
+   LIBS_OBJ_TURB = -I$(FFTW_DIR)/include
 endif
 LIBS = $(LIBMPI) $(LIBS_GRACKLE) $(LIBS_TURB)
 #############################################################################
 # Sources directories are searched in this exact order
-VPATH = $(PATCH):../$(SOLVER):../aton:
+VPATH = $(PATCH):../$(SOLVER):
+ifeq ($(ATON),1)
+   VPATH += ../aton:
+endif
 ifeq ($(RT),1)
    VPATH += ../rt:
 endif
@@ -328,7 +331,9 @@ TURBOBJ = turb_force_utils.o read_turb_params.o init_turb.o mpi_share_turb_field
           turb_next_field.o turb_check_time.o write_turb_fields.o read_turb_fields.o \
           add_turb_forcing.o
 # Patch objects
-sinclude $(PATCH)/Makefile
+ifneq ($(strip $(PATCH)),)
+   sinclude $(addsuffix /Makefile,$(subst :, ,$(PATCH)))
+endif
 
 # All objects
 AMRLIB = $(AMROBJ) $(HYDROOBJ) $(PMOBJ) $(POISSONOBJ)

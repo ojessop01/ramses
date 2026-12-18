@@ -15,7 +15,7 @@ program amr2map
   integer::ngridmax,nstep_coarse,icpu,ncpu_read
   integer::nhx,nhy,ihx,ihy,ivar1,ivar2
   real::gamma,smallr,smallc,gammah
-  real::boxlen,boxlen2
+  real(kind=8)::boxlen,boxlen2
   real(kind=8)::t,aexp
   real::hexp,t2,aexp2,hexp2
   real::omega_m,omega_l,omega_k,omega_b
@@ -214,7 +214,7 @@ program amr2map
         kmax=kmin+1
      endif
 
-     dkey=(dble(2**(nlevelmax+1)/dble(maxdom)))**ndim
+     dkey=(2.0d0**(nlevelmax+1)/dble(maxdom))**ndim
      ndom=1
      if(bit_length>0)ndom=8
      idom(1)=imin; idom(2)=imax
@@ -257,13 +257,15 @@ program amr2map
 
      ncpu_read=0
      do i=1,ndom
-        do j=cpu_min(i),cpu_max(i)
-           if(.not. cpu_read(j))then
-              ncpu_read=ncpu_read+1
-              cpu_list(ncpu_read)=j
-              cpu_read(j)=.true.
-           endif
-        enddo
+        if(cpu_min(i)>0 .and. cpu_max(i)>=cpu_min(i))then
+           do j=cpu_min(i),cpu_max(i)
+              if(.not. cpu_read(j))then
+                 ncpu_read=ncpu_read+1
+                 cpu_list(ncpu_read)=j
+                 cpu_read(j)=.true.
+              endif
+           enddo
+        endif
      enddo
   else
      ncpu_read=ncpu
