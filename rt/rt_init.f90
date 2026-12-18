@@ -210,23 +210,29 @@ SUBROUTINE read_rt_params(nml_ok)
   ! ionization variables (NIONS)
   if(rt .or. neq_chem) then
      iCount=0
-     if(isH2) then
-        iCount=iCount+1
-        ixHI=iCount    ; ionEvs(ixHI)=ionEv_HI
-     endif
-     iCount=iCount+1    ; ixHII=iCount   ; ionEvs(ixHII)=ionEv_HII
-     if(isHe) then
-        iCount=iCount+1 ; ixHeII=iCount  ; ionEvs(ixHeII)=ionEv_HeII
-        iCount=iCount+1 ; ixHeIII=iCount ; ionEvs(ixHeIII)=ionEv_HeIII
-     endif
+     if(isH2) iCount=iCount+1
+     iCount=iCount+1
+     if(isHe) iCount=iCount+2
      nIonsUsed = iCount
      if(nIonsUsed .gt. NIONS) then
         if(myid==1) then
            write(*,*) 'Not enough variables for ionization fractions'
            write(*,*) 'Have NIONS=',NIONS
+           write(*,*) 'Need NIONS=',nIonsUsed
            write(*,*) 'STOPPING!'
         endif
         nml_ok=.false.
+     else
+        iCount=0
+        if(isH2) then
+           iCount=iCount+1
+           ixHI=iCount    ; ionEvs(ixHI)=ionEv_HI
+        endif
+        iCount=iCount+1    ; ixHII=iCount   ; ionEvs(ixHII)=ionEv_HII
+        if(isHe) then
+           iCount=iCount+1 ; ixHeII=iCount  ; ionEvs(ixHeII)=ionEv_HeII
+           iCount=iCount+1 ; ixHeIII=iCount ; ionEvs(ixHeIII)=ionEv_HeIII
+        endif
      endif
      if(nIonsUsed .lt. NIONS) then
         if(myid==1) then
@@ -248,7 +254,7 @@ SUBROUTINE read_rt_params(nml_ok)
      nml_ok=.false.
   endif
 
-  call read_rt_groups()
+  if((rt .or. neq_chem) .and. nml_ok) call read_rt_groups()
 112 format (' Using a level-variable speed of light, with f_c= '20(1pe12.3))
 113 format (' Using a uniform reduced speed of light fraction of f_c='1pe10.3)
 END SUBROUTINE read_rt_params
@@ -311,8 +317,10 @@ SUBROUTINE read_rt_groups()
         group_csn(igroup_HII,ixHI)=5.0d-18
         group_cse(igroup_HII,ixHI)=5.3d-18
      endif
-     group_csn(igroup_HII,ixHII)=3.007d-18                ! HI ionization
-     group_cse(igroup_HII,ixHII)=2.781d-18
+     if(ixHII .gt. 0) then
+        group_csn(igroup_HII,ixHII)=3.007d-18                ! HI ionization
+        group_cse(igroup_HII,ixHII)=2.781d-18
+     endif
      group_egy(igroup_HII)=18.85
   endif
   if(igroup_HeII .gt. 0) then
@@ -320,8 +328,10 @@ SUBROUTINE read_rt_groups()
         group_csn(igroup_HeII,ixHI)=2.9d-18
         group_cse(igroup_HeII,ixHI)=2.8d-18
      endif
-     group_csn(igroup_HeII,ixHII)=5.687d-19! HI ionization by HeI photons
-     group_cse(igroup_HeII,ixHII)=5.042d-19
+     if(ixHII .gt. 0) then
+        group_csn(igroup_HeII,ixHII)=5.687d-19! HI ionization by HeI photons
+        group_cse(igroup_HeII,ixHII)=5.042d-19
+     endif
      if(ixHeII .gt. 0) then                              ! HeI ionization
         group_csn(igroup_HeII,ixHeII)=4.478d-18
         group_cse(igroup_HeII,ixHeII)=4.130d-18

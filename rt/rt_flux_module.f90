@@ -282,11 +282,10 @@ FUNCTION cmp_face(fdn, fup, udn, uup, lminus, lplus, ilevel)
 !------------------------------------------------------------------------
   if(rt_use_hll) then
      div=lplus-lminus
-     !if(div .le. 1d-20) then
-     !   cmp_face=0d0
-     !   print *,'eigenvalue problem: ',lminus,lplus
-     !   return
-     !endif
+     if(abs(div) .le. 1d-20) then
+        cmp_face = ( fdn + fup ) / 2d0
+        return
+     endif
      cmp_face =                                                          &
           &   (lplus*fdn-lminus*fup+lplus*lminus*rt_c(ilevel)*(uup-udn)) &
           & / div

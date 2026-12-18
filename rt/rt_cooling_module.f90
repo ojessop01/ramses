@@ -389,11 +389,13 @@ contains
           E_rad = group_egy_erg(iIR) * dNp(iIR)
           TR = max(0d0,(E_rad*rt_c_fraction(ilevel)/a_r)**0.25)     ! IR T
           kAbs_loc(iIR) = kappaAbs(iIR) * (TR/10d0)**2
-          do iGroup=1,nGroups
-             if(iGroup .ne. iIR)                                         &
-                  E_rad = E_rad + kAbs_loc(iGroup) / kAbs_loc(iIR)       &
-                                * group_egy_erg(iGroup) * dNp(iGroup)
-          end do
+          if(kAbs_loc(iIR) .gt. 0d0) then
+             do iGroup=1,nGroups
+                if(iGroup .ne. iIR)                                         &
+                     E_rad = E_rad + kAbs_loc(iGroup) / kAbs_loc(iIR)       &
+                                   * group_egy_erg(iGroup) * dNp(iGroup)
+             end do
+          endif
           TR = max(0d0,(E_rad*rt_c_fraction(ilevel)/a_r)**0.25)   ! Rad. T
           if(rt_T_rad) then ! Use radiation temperature for everything
              dT2 = TR/mu ;   TK = TR
@@ -851,7 +853,7 @@ SUBROUTINE display_coolinfo(stopRun, loopcnt, i, dtDone, dt, ddt, nH    &
 
 111 format(' Stopping because of large number of timestesps in', &
            ' rt_solve_cooling (', I6, ')')
-900 format (I3, '  myid=', I2, ' code=', I2, ' i=', I5, ' t=', 1pe12.3,xs&
+900 format (I3, '  myid=', I2, ' code=', I2, ' i=', I5, ' t=', 1pe12.3, &
             '/', 1pe12.3, ' ddt=', 1pe12.3, ' c=', 1pe12.3, &
             ' nH=', 1pe12.3, ' ilevel=', I3)
 901 format ('  U      =', 20(1pe12.3))
@@ -1437,7 +1439,7 @@ SUBROUTINE heat_unresolved_HII_regions_vsweep(ind_grid,ngrid,ilevel)
      dtcool = dtnew(ilevel)*scale_t !cooling time step in seconds
      scale_lum = scale_Np / dtcool * vol_cgs
      do i=1,nleaf
-        lum = 0d0           ! Local luminosity (ioninsing photons per sec)
+        lum(i) = 0d0        ! Local luminosity (ioninsing photons per sec)
      end do
      do ig=1,nGroups
         ! Non-ionising photons don't count:
@@ -1476,8 +1478,8 @@ SUBROUTINE heat_unresolved_HII_regions_vsweep(ind_grid,ngrid,ilevel)
                    * nH(i)/scale_nH/scale_T2/(gamma-1.0)  &
                    + ekk(i) + err(i) + emag(i)
               ! Set ionised fraction to 1:
-              if(isH2) uold(ind_leaf(i),iIons-1+ixHI) = 1d-3 * nH(i) ! Need to find eq. value
-              uold(ind_leaf(i),iIons-1+ixHII) = (1d0 - 1d-3) * nH(i)
+              if(isH2) uold(ind_leaf(i),iIons-1+ixHI) = 1d-3 * nH(i)/scale_nH ! Need to find eq. value
+              uold(ind_leaf(i),iIons-1+ixHII) = (1d0 - 1d-3) * nH(i)/scale_nH
            endif
         end do
      endif
