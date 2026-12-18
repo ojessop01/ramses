@@ -88,7 +88,7 @@ subroutine rt_hydro_flag(ilevel)
            do i=1,ngrid
               if(indn(i,j)==0)then
                  indn(i,j)=nbor(ind_grid(i),j)
-                 c_factor(i,j) = rt_c(ilevel-1)
+                 c_factor(i,j) = rt_c(max(ilevel-1,1))
               end if
            end do
         end do

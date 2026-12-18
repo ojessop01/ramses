@@ -348,8 +348,8 @@ SUBROUTINE rt_region_condinit(x,uu,dx,nn,ilevel)
   do k=1,rt_nregion
 
      if (rt_n_region(k).le.0.0) rt_n_region(k)=smallnp
-     group_ind = iGroups(rt_reg_group(k))
      if(rt_reg_group(k) .le. 0 .or. rt_reg_group(k) .gt. nGroups) cycle
+     group_ind = iGroups(rt_reg_group(k))
      ! For "square" regions only:
      if(rt_region_type(k) .eq. 'square')then
         ! Exponent of choosen norm

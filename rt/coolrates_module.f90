@@ -402,8 +402,7 @@ SUBROUTINE comp_table_rates(iT, aexp)
   ! Need to make sure this is done whenever the redshift changes!
   Ta     = 2.727/aexp
   tbl_cr_com%rates(iT)   = 1.017d-37 * Ta**4 * (T-Ta)
-  tbl_cr_com%primes(iT)  = T / (T-Ta)                                    &
-                         * log(10d0) * tbl_cr_com%rates(iT)
+  tbl_cr_com%primes(iT)  = 1.017d-37 * Ta**4 * T * log(10d0)
 
   ! Dielectronic recombination cooling, from Black 1981
   f = protected_mul(1.24d-13*T**(-1.5d0), protected_exp(-470000d0/T))
@@ -498,8 +497,7 @@ SUBROUTINE update_table_rates(iT,aexp)
   ! Compton Cooling from Haimann et al. 96, via Maselli et al.
   Ta     = 2.727/aexp
   tbl_cr_com%rates(iT)   = 1.017d-37 * Ta**4 * (T-Ta)
-  tbl_cr_com%primes(iT)  = T / (T-Ta)                                    &
-                         * log(10d0) * tbl_cr_com%rates(iT)
+  tbl_cr_com%primes(iT)  = 1.017d-37 * Ta**4 * T * log(10d0)
 
 END SUBROUTINE update_table_rates
 

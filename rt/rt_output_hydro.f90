@@ -53,7 +53,10 @@ subroutine rt_backup_hydro(filename, filename_desc)
      dump_info_flag = .false.
   end if
 
-  if (.not. rt) return
+  if (.not. rt) then
+     if (myid == 1) close(unit_info)
+     return
+  end if
  ! Wait for the token
 #ifndef WITHOUTMPI
   if (IOGROUPSIZE > 0) then
@@ -253,13 +256,13 @@ SUBROUTINE output_rt_stats
      cells_all = 0 ; tot_all = 0 ; max_all = 0 ; loopCodes_all = 0
 #ifndef WITHOUTMPI
      call MPI_ALLREDUCE(n_cool_cells,         cells_all,     1, &
-          MPI_INTEGER,          MPI_SUM, MPI_COMM_WORLD, info)
+          MPI_INTEGER8,         MPI_SUM, MPI_COMM_WORLD, info)
      call MPI_ALLREDUCE(tot_cool_loopcnt,     tot_all,       1, &
-          MPI_INTEGER,          MPI_SUM, MPI_COMM_WORLD, info)
+          MPI_INTEGER8,         MPI_SUM, MPI_COMM_WORLD, info)
      call MPI_ALLREDUCE(max_cool_loopcnt,     max_all,       1, &
-          MPI_INTEGER,          MPI_MAX, MPI_COMM_WORLD, info)
+          MPI_INTEGER8,         MPI_MAX, MPI_COMM_WORLD, info)
      call MPI_ALLREDUCE(loopCodes,            loopCodes_all, 20, &
-          MPI_INTEGER,          MPI_MAX, MPI_COMM_WORLD, info)
+          MPI_INTEGER8,         MPI_SUM, MPI_COMM_WORLD, info)
      n_cool_cells     = cells_all ; tot_cool_loopcnt = tot_all
      max_cool_loopcnt = max_all   ; loopCodes        = loopCodes_all
 #endif
@@ -268,9 +271,9 @@ SUBROUTINE output_rt_stats
         write(*, 111) dble(tot_cool_loopcnt)/n_cool_cells, max_cool_loopcnt, rt_advect
         loopCodes_tot = SUM(loopCodes)
         if (loopCodes_tot .gt. 0) then
-           write(*, 112) dble(loopCodes(1:7))/dble(loopCodes_tot)
+           write(*, 112) 100d0*dble(loopCodes(1:8))/dble(loopCodes_tot)
         else
-           write(*, 112) dble(loopCodes(1:7))
+           write(*, 112) dble(loopCodes(1:8))
         end if
      end if
      max_cool_loopcnt = 0; tot_cool_loopcnt = 0; n_cool_cells = 0; loopCodes(:) = 0

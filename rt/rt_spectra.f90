@@ -730,6 +730,9 @@ FUNCTION getSEDEgy(X, Y, N, e0, e1)
 !-------------------------------------------------------------------------
   species      = 1                       ! irrelevant but must be included
   norm         = integrateSpectrum(X, Y, N, e0, e1, species, fLambda)
+  if(norm .le. 0d0) then
+     getSEDEgy = 0d0 ; RETURN
+  endif
   getSEDEgy    = const * &
                  integrateSpectrum(X, Y, N, e0, e1, species, f1) / norm
 END FUNCTION getSEDEgy
@@ -752,6 +755,9 @@ FUNCTION getSEDcsn(X, Y, N, e0, e1, species)
      getSEDcsn=0. ; RETURN    ! [e0,e1] below ionization energy of species
   endif
   norm     = integrateSpectrum(X, Y, N, e0, e1, species, fLambda)
+  if(norm .le. 0d0) then
+     getSEDcsn = 0d0 ; RETURN
+  endif
   getSEDcsn= integrateSpectrum(X, Y, N, e0, e1, species, fSigLambda)/norm
 END FUNCTION getSEDcsn
 
@@ -773,6 +779,9 @@ FUNCTION getSEDcse(X, Y, N, e0, e1, species)
      getSEDcse=0. ; RETURN    ! [e0,e1] below ionization energy of species
   endif
   norm      = integrateSpectrum(X, Y, N, e0, e1, species, f1)
+  if(norm .le. 0d0) then
+     getSEDcse = 0d0 ; RETURN
+  endif
   getSEDcse = integrateSpectrum(X, Y, N, e0, e1, species, fSig) / norm
 END FUNCTION getSEDcse
 
@@ -985,10 +994,15 @@ SUBROUTINE inp_SED_table(age, Z, nProp, same, ret)
      end if
   endif
 
-  ret = da0 * dz0 * SED_table(ia+1, iz+1, :, nProp) + &
-        da1 * dz0 * SED_table(ia,   iz+1, :, nProp) + &
-        da0 * dz1 * SED_table(ia+1, iz,   :, nProp) + &
-        da1 * dz1 * SED_table(ia,   iz,   :, nProp)
+  if(is_SED_single_Z) then
+     ret = da0 * SED_table(ia+1, iz, :, nProp) + &
+           da1 * SED_table(ia,   iz, :, nProp)
+  else
+     ret = da0 * dz0 * SED_table(ia+1, iz+1, :, nProp) + &
+           da1 * dz0 * SED_table(ia,   iz+1, :, nProp) + &
+           da0 * dz1 * SED_table(ia+1, iz,   :, nProp) + &
+           da1 * dz1 * SED_table(ia,   iz,   :, nProp)
+  endif
 
 END SUBROUTINE inp_SED_table
 
@@ -1500,10 +1514,10 @@ SUBROUTINE inp_UV_groups_table(z, ret, z_damp)
   call inp_1d(UV_zeds, UV_nz, z, iz0, iz1, dz0, dz1)
   ret = dz0 * UV_groups_table(iz1, :, :) + dz1 * UV_groups_table(iz0, :,:)
   if (present(z_damp)) then
-     if (z_damp) then
+     if (z_damp .and. z_reion .gt. 0d0) then
         ! Weaker damping than in the non-RT UV case:
         zr_factor = 2d0*(z/z_reion)**6d0
-        ret = ret * exp(-zr_factor )
+        ret(:,1) = ret(:,1) * exp(-zr_factor)
      endif
   endif
 END SUBROUTINE inp_UV_groups_table
@@ -1578,7 +1592,7 @@ FUNCTION getUV_Irate(X, Y, N, species)
   integer :: N, species
 !-------------------------------------------------------------------------
   getUV_Irate = 4*pi *  &
-           integrateSpectrum(X,Y,N,dble(ionEvs(species)),X(N),species,fsig)
+           integrateSpectrum(X,Y,N,dble(ionEvs(species)),0d0,species,fsig)
 END FUNCTION getUV_Irate
 
 !*************************************************************************
@@ -1594,9 +1608,9 @@ FUNCTION getUV_Hrate(X, Y, N, species)
 !-------------------------------------------------------------------------
   e0=ionEvs(species)
   getUV_Hrate = &
-        const1*integrateSpectrum(X,Y,N, e0, X(N), species, fsigDivLambda)&
+        const1*integrateSpectrum(X,Y,N, e0, 0d0, species, fsigDivLambda)&
        -const2*ionEvs(species) *                                         &
-               integrateSpectrum(X,Y,N, e0, X(N), species, fsig)
+               integrateSpectrum(X,Y,N, e0, 0d0, species, fsig)
 END FUNCTION getUV_Hrate
 
 !*************************************************************************
@@ -1623,6 +1637,9 @@ FUNCTION getUVEgy(X, Y, N, e0, e1)
 !-------------------------------------------------------------------------
   species      = 1                       ! irrelevant but must be included
   norm         = integrateSpectrum(X, Y, N, e0, e1, species, f1)
+  if(norm .le. 0d0) then
+     getUVEgy = 0d0 ; RETURN
+  endif
   getUVEgy  = const * &
             integrateSpectrum(X, Y, N, e0, e1, species, fdivLambda) / norm
 END FUNCTION getUVEgy
@@ -1641,6 +1658,9 @@ FUNCTION getUVcsn(X, Y, N, e0, e1, species)
      getUVcsn=0. ; RETURN    ! [e0,e1] below ionization energy of species
   endif
   norm     = integrateSpectrum(X, Y, N, e0, e1, species, f1)
+  if(norm .le. 0d0) then
+     getUVcsn = 0d0 ; RETURN
+  endif
   getUVcsn = integrateSpectrum(X, Y, N, e0, e1, species, fSig)/norm
 END FUNCTION getUVcsn
 
@@ -1658,6 +1678,9 @@ FUNCTION getUVcse(X, Y, N, e0, e1, species)
      getUVcse=0. ; RETURN    ! [e0,e1] below ionization energy of species
   endif
   norm     = integrateSpectrum(X, Y, N, e0, e1, species, fdivLambda)
+  if(norm .le. 0d0) then
+     getUVcse = 0d0 ; RETURN
+  endif
   getUVcse = integrateSpectrum(X, Y, N, e0, e1, species, fSigdivLambda)  &
            / norm
 END FUNCTION getUVcse
@@ -1696,17 +1719,11 @@ SUBROUTINE write_UVgroups_tables()
      write(10,*) UV_nz
 
      do i = 1,UV_nz
-        write(10,901)                                                    &
-                UV_zeds(i)           ,                                   &
-                UV_groups_table(i,ip,1), UV_groups_table(i,ip,2),        &
-                UV_groups_table(i,ip,3), UV_groups_table(i,ip,4),        &
-                UV_groups_table(i,ip,5), UV_groups_table(i,ip,6),        &
-                UV_groups_table(i,ip,7), UV_groups_table(i,ip,8)
+        write(10,901) UV_zeds(i), UV_groups_table(i,ip,1:2+2*nIons)
      end do
      close(10)
   end do
-901 format (f21.6,   f21.6,   f21.6,   1pe21.6, &
-          & 1pe21.6, 1pe21.6, 1pe21.6, 1pe21.6, 1pe21.6  )
+901 format (f21.6,   f21.6,   f21.6, 20(1pe21.6))
 END SUBROUTINE write_UVgroups_tables
 
 END MODULE UV_module
