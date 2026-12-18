@@ -48,8 +48,24 @@
 #define MIN_TEMP 1.0e-20
 #define MIN_EGY 0
 #define MIN_X 0
-#define MAX_X 0.99999999999999f
+#define MAX_X 0.99999999999999
 #define MIN_EINT 0
+
+__device__ static double atomicAddDouble(double* address, double val)
+{
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 600
+  return atomicAdd(address, val);
+#else
+  unsigned long long int* address_as_ull = (unsigned long long int*)address;
+  unsigned long long int old = *address_as_ull, assumed;
+  do {
+    assumed = old;
+    old = atomicCAS(address_as_ull, assumed,
+                    __double_as_longlong(val + __longlong_as_double(assumed)));
+  } while (assumed != old);
+  return __longlong_as_double(old);
+#endif
+}
 
 
 
@@ -69,6 +85,7 @@ __global__ void cuAddPointSources(
 	double* rad_N)
 {
   int source_i = threadIdx.x + blockIdx.x*blockDim.x;
+  if (source_i >= source_count) return;
   int i = source_pos[source_i + 0*source_count];
   int j = source_pos[source_i + 1*source_count];
   int k = source_pos[source_i + 2*source_count];
@@ -78,7 +95,7 @@ __global__ void cuAddPointSources(
     (i+NBOUND) +
     (j+NBOUND)*(NCELLX+NBOUND2) +
     (k+NBOUND)*(NCELLX+NBOUND2)*(NCELLY+NBOUND2);
-  rad_N[rad_i] += s*dt;
+  atomicAddDouble(&rad_N[rad_i], s*dt);
 }
 
 // Add a photon source field.
@@ -176,6 +193,7 @@ __global__ void cuStepRadN(
      u[NCELLX+NBOUND] = rad_N[baseidu+tx+1];
      f[NCELLX+NBOUND] = rad_F[baseidf+tx+1];
   }
+  __syncthreads();
 
   res = res - 0.5*((f[tx+1]-f[tx-1])+c*(2*u[tx]-u[tx+1]-u[tx-1]))/dx*dt;
 
@@ -198,7 +216,7 @@ __device__ double Eddington(double fx, double fy, double fz, double ee, double c
 
   double ff = 0.0;
   if(ee > 0.0) {
-    ff = sqrtf(fx*fx + fy*fy + fz*fz);
+    ff = sqrt(fx*fx + fy*fy + fz*fz);
     if(ff > 0.0) {
       n[0] = fx/ff;
       n[1] = fy/ff;
@@ -207,8 +225,8 @@ __device__ double Eddington(double fx, double fy, double fz, double ee, double c
     ff = ff/(c*ee);
   }
 
-  double arg = fmaxf(4.0 - 3.0*ff*ff, 0.0);
-  double chi = (3.0 + 4.0*ff*ff) / (5.0 + 2.0*sqrtf(arg));
+  double arg = fmax(4.0 - 3.0*ff*ff, 0.0);
+  double chi = (3.0 + 4.0*ff*ff) / (5.0 + 2.0*sqrt(arg));
 
   double c2e = ee*c*c;
   double res = 0.0;
@@ -401,7 +419,7 @@ __global__ void cuStepRadF(
 __device__ double cuCalcAlphaB(double T) {
   T = max(T, MIN_TEMP);  // Protect against divide-by-zero errors.
   double lambda = 2e0 * 157807e0 / T;
-  double alpha_b = 2.753e-14 * powf(lambda, 1.5) / powf(1e0 + powf(lambda/2.740, 0.407), 2.242);  // [cm^3/s]
+  double alpha_b = 2.753e-14 * pow(lambda, 1.5) / pow(1e0 + pow(lambda/2.740, 0.407), 2.242);  // [cm^3/s]
   return alpha_b * 1e-6; // [m^3/s]
 }
 
@@ -410,7 +428,7 @@ __device__ double cuCalcAlphaB(double T) {
 __device__ double cuCalcAlphaA(double T) {
   T = max(T, MIN_TEMP);  // Protect against divide-by-zero errors.
   double lambda = 2e0 * 157807e0 / T;
-  double alpha_a = 1.269e-13 * powf(lambda, 1.503) / powf(1e0 + powf(lambda/0.522, 0.470), 1.923);  // [cm^3/s]
+  double alpha_a = 1.269e-13 * pow(lambda, 1.503) / pow(1e0 + pow(lambda/0.522, 0.470), 1.923);  // [cm^3/s]
   return alpha_a * 1e-6;  // [m^3/s]
 }
 
@@ -419,7 +437,7 @@ __device__ double cuCalcAlphaA(double T) {
 __device__ double cuCalcBeta(double T) {
   T = max(T, MIN_TEMP);  // Protect against divide-by-zero errors.
   double T5 = T/1e5;
-  double beta = 5.85e-11 * sqrtf(T) / (1 + sqrtf(T5)) * expf(-(157809e0/T));  // [cm^3/s]
+  double beta = 5.85e-11 * sqrt(T) / (1 + sqrt(T5)) * exp(-(157809e0/T));  // [cm^3/s]
   return beta * 1e-6;  // [m^3/s]
 }
 
@@ -443,24 +461,24 @@ __device__ void cuCalcCoolingRate(
 
 
   // 1. Collisional Ionization cooling [erg/cm^3/s]
-  double c1 = expf(-157809.1e0/T)*1.27e-21*sqrtf(T)/(1e0+sqrtf(T/1e5))*x*(1-x)*nh2*nh2;
+  double c1 = exp(-157809.1e0/T)*1.27e-21*sqrt(T)/(1e0+sqrt(T/1e5))*x*(1-x)*nh2*nh2;
 
   // 2. Case A Recombination cooling [erg/cm^3/s]
-  double c2 = 1.778e-29*T*powf(2e0*157807e0/T,1.965e0)/powf(1e0+powf(2e0*157807e0/T/0.541e0,0.502e0),2.697e0)*x*x*nh2*nh2;
+  double c2 = 1.778e-29*T*pow(2e0*157807e0/T,1.965e0)/pow(1e0+pow(2e0*157807e0/T/0.541e0,0.502e0),2.697e0)*x*x*nh2*nh2;
 
   // 3. Disabled: Case B Recombination cooling [erg/cm^3/s]
   // TODO: Should we enable or disable this depending on OTSA?
-  // c3 = 3.435e-30*T*powf(2e0*157807e0/T,1.970e0)/powf(1e0+(powf(2e0*157807e0/T/2.250e0,0.376e0)),3.720e0)*x*x*nh2*nh2;
+  // c3 = 3.435e-30*T*pow(2e0*157807e0/T,1.970e0)/pow(1e0+(pow(2e0*157807e0/T/2.250e0,0.376e0)),3.720e0)*x*x*nh2*nh2;
   double c3 = 0.0;
 
   // 4. Collisional excitation cooling [erg/cm^3/s]
-  double c4 = expf(-118348e0/T)*7.5e-19/(1+sqrtf(T/1e5))*x*(1-x)*nh2*nh2;
+  double c4 = exp(-118348e0/T)*7.5e-19/(1+sqrt(T/1e5))*x*(1-x)*nh2*nh2;
 
   // 5. Bremmsstrahlung [erg/cm^3/s]
-  double c5 = 1.42e-27*1.5e0*sqrtf(T)*x*x*nh2*nh2;
+  double c5 = 1.42e-27*1.5e0*sqrt(T)*x*x*nh2*nh2;
 
   // 6. Compton Cooling and Heating [erg/cm^3/s]
-  double c6 = 1.017e-37*powf(2.727/aexp,4)*(T-2.727/aexp)*nh2*x;
+  double c6 = 1.017e-37*pow(2.727/aexp,4)*(T-2.727/aexp)*nh2*x;
 
 
   // Net cooling rate
@@ -468,13 +486,17 @@ __device__ void cuCalcCoolingRate(
   *lambda = (*lambda)*1e-7*1e6;  // [J/m^3/s]
 
   // Cooling time
-  double maxc = fmaxf(c1, c2);
-  maxc = fmaxf(maxc, c3);
-  maxc = fmaxf(maxc, c4);
-  maxc = fmaxf(maxc, c5);
-  maxc = fmaxf(maxc, fabs(c6));
+  double maxc = fmax(c1, c2);
+  maxc = fmax(maxc, c3);
+  maxc = fmax(maxc, c4);
+  maxc = fmax(maxc, c5);
+  maxc = fmax(maxc, fabs(c6));
   maxc = maxc * 1e-7;  // [J/cm^3/s]
-  *tcool = 1.5 * nh2*(1+x) * 1.3806e-23 * T / maxc;  // [s]
+  if (maxc > 0.0) {
+    *tcool = 1.5 * nh2*(1+x) * 1.3806e-23 * T / maxc;  // [s]
+  } else {
+    *tcool = 1.0e30;
+  }
 }
 
 
@@ -547,8 +569,8 @@ __global__ void cuStepCooling(
     const double Heat = egyloc[idloc]*nH[idloc]*(1-x0[idloc]) *
       (alphae*hnu-alphai*hnu0);
     const double eint_rate = Heat - Cool;
-    if (fabsf(eint_rate) > 1.0e-30) {
-      double tcool = fabsf(eint/eint_rate);
+    if (fabs(eint_rate) > 1.0e-30) {
+      double tcool = fabs(eint/eint_rate);
       dtcool = min(dtcool, tcool);
     }
     dtcool = fmin(dtcool, dtlimit);
@@ -582,17 +604,17 @@ __global__ void cuStepCooling(
       dtlimit = fudgecool * dtcool;
       continue;
     }
-    new_egy = fmaxf(new_egy, MIN_EGY);
+    new_egy = fmax(new_egy, (double)MIN_EGY);
     if (new_x < MIN_X || new_x > MAX_X) {
       dtlimit = fudgecool * dtcool;
       continue;
     }
-    new_x = fminf(fmaxf(new_x, MIN_X), MAX_X);
+    new_x = fmin(fmax(new_x, (double)MIN_X), MAX_X);
     if (eint < MIN_EINT) {
       dtlimit = fudgecool * dtcool;
       continue;
     }
-    eint = fmaxf(eint, MIN_EINT);
+    eint = fmax(eint, (double)MIN_EINT);
 
     //== Save the new values
     egyloc[idloc] = new_egy;
@@ -627,16 +649,16 @@ void gpu_rad_transport(double c_light, double dx, double dt) {
 
   cuStepRadN<<<gridsimple,blocksimple>>>(
 	cuegy, cuflx, c_light, dx, dt, cuegy_new);
-  cudaThreadSynchronize();
+  cudaDeviceSynchronize();
   cuStepRadF<<<gridsimple,blocksimple>>>(
 	cuegy, cuflx, c_light, dx, dt, cuflx_new);
-  cudaThreadSynchronize();
+  cudaDeviceSynchronize();
 
   cudaMemcpy(cuegy, cuegy_new, NCELL4*sizeof(double),
 	     cudaMemcpyDeviceToDevice);
   cudaMemcpy(cuflx, cuflx_new, NCELL4*sizeof(double)*3,
 	     cudaMemcpyDeviceToDevice);
-  cudaThreadSynchronize();
+  cudaDeviceSynchronize();
 }
 
 // Add sources to the photon density.
@@ -650,13 +672,15 @@ void gpu_rad_add_sources(double dx, double dt, int source_count) {
   dim3 bcool(BLOCKCOOL);
   dim3 gcool(GRIDCOOLX,GRIDCOOLY);
   cuAddSourceField<<<gcool,bcool>>>(cu_photon_source, dt, cuegy);
-  cudaThreadSynchronize();
+  cudaDeviceSynchronize();
 
-  int nthreadsource = min(source_count, 128);
-  dim3 gridsource((int)(round((double)(source_count)/double(nthreadsource))));
-  dim3 blocksource(nthreadsource);
-  cuAddPointSources<<<gridsource,blocksource>>>(cusrc0, cusrc0pos, source_count, dt, cuegy);
-  cudaThreadSynchronize();
+  if (source_count > 0) {
+    int nthreadsource = min(source_count, 128);
+    dim3 gridsource((source_count + nthreadsource - 1) / nthreadsource);
+    dim3 blocksource(nthreadsource);
+    cuAddPointSources<<<gridsource,blocksource>>>(cusrc0, cusrc0pos, source_count, dt, cuegy);
+    cudaDeviceSynchronize();
+  }
 }
 
 // Run the chemistry and cooling part of the ATON step.
@@ -673,7 +697,7 @@ void gpu_rad_cooling(double c_light, double dx, double dt,
 	cudensity,
 	fudgecool, c_light, dt, aexp, hubblet,
 	cuxion, cutemperature, cuegy, cuflx);
-  cudaThreadSynchronize();
+  cudaDeviceSynchronize();
 }
 
 extern "C" void aton_gpu_step_(
