@@ -333,7 +333,7 @@ program star2list
            ! Interploate time
            time=t_frw(iii)*(age(i)-tau_frw(iii-1))/(tau_frw(iii)-tau_frw(iii-1))+ &
                 & t_frw(iii-1)*(age(i)-tau_frw(iii))/(tau_frw(iii-1)-tau_frw(iii))
-           time=max((time_simu-time)/(h0*1d5/3.08d24)/(365.*24.*3600.*1d9),0.0)
+           time=max((time_simu-time)/(h0*1d5/3.08d24)/(365.*24.*3600.*1d9),0.0d0)
            write(12,'(I8,1X,6(1PE12.5,1X),I2,1X,I2)')id(i),m(i)*unit_d*(unit_l**3)/2d33,x(i,1),x(i,2),x(i,3),&
                 & time*1000.,zsol(i)/0.02,ll(i),tag(i)
 
