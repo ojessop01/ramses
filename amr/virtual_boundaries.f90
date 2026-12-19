@@ -1468,6 +1468,9 @@ subroutine build_comm(ilevel)
          reception(icpu,ilevel)%ngrid=0
 #ifdef LIGHT_MPI_COMM
          deallocate(reception(icpu,ilevel)%pcomm%igrid)
+         if(ncache==0 .and. associated(reception(icpu,ilevel)%pcomm))then
+            deallocate(reception(icpu,ilevel)%pcomm)
+         end if
 #else
          deallocate(reception(icpu,ilevel)%igrid)
          deallocate(reception(icpu,ilevel)%u)

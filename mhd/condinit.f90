@@ -344,6 +344,7 @@ subroutine prep_collapse
         write(*,*) 'Unexpected field size'
         call clean_stop
      endif
+     if(.not. allocated(q_idl)) allocate(q_idl(1:3,1:n_size,1:n_size,1:n_size))
      do k=1,n_size
         do j=1,n_size
            do i=1,n_size

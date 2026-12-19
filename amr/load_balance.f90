@@ -293,6 +293,7 @@ subroutine cmp_new_cpu_map
   integer::icpu,isub,idom
   integer::nxny,ix,iy,iz,iskip
   integer::ind_long
+  integer,external::find_domain_id
   integer,dimension(1:nvector),save::ind_grid,ind_cell
 
   real(dp)::dx,scale
@@ -559,13 +560,8 @@ subroutine cmp_new_cpu_map
 
      if(ordering/='bisection') then
         call cmp_ordering(xx,order_max,ncell_loc)
-        cpu_map2(ind)=ncpu ! default value
-        do idom=1,ndomain
-           if( order_max(1).ge.bound_key2(idom-1).and. &
-                & order_max(1).lt.bound_key2(idom))then
-              cpu_map2(ind)=mod(idom-1,ncpu)+1
-           endif
-        end do
+        idom=find_domain_id(order_max(1),bound_key2,ndomain)
+        cpu_map2(ind)=mod(idom-1,ncpu)+1
      else
         xx_tmp(1,:) = xx(1,:)
         call cmp_bisection_cpumap(xx_tmp,c_tmp,1)
@@ -612,13 +608,8 @@ subroutine cmp_new_cpu_map
            if(ordering/='bisection') then
               if(ngrid>0)call cmp_ordering(xx,order_max,ngrid)
               do i=1,ngrid
-                 cpu_map2(ind_cell(i))=ncpu ! default value
-                 do idom=1,ndomain
-                    if( order_max(i).ge.bound_key2(idom-1).and. &
-                         & order_max(i).lt.bound_key2(idom))then
-                       cpu_map2(ind_cell(i))=mod(idom-1,ncpu)+1
-                    endif
-                 end do
+                 idom=find_domain_id(order_max(i),bound_key2,ndomain)
+                 cpu_map2(ind_cell(i))=mod(idom-1,ncpu)+1
               end do
            else
               do i=1,ngrid
@@ -655,19 +646,14 @@ subroutine cmp_cpumap(x,c,nn)
   real(dp),dimension(1:nvector,1:ndim), intent(in)::x
   integer ,dimension(1:nvector), intent(out)::c
 
-  integer::i,idom
+  integer::i
+  integer,external::find_domain_id
   real(qdp),dimension(1:nvector),save::order
 
   if(ordering /= 'bisection') then
      call cmp_ordering(x,order,nn)
      do i=1,nn
-        c(i)=ndomain ! default value
-        do idom=1,ndomain
-           if(    order(i).ge.bound_key(idom-1).and. &
-                & order(i).lt.bound_key(idom  ))then
-              c(i)=idom
-           endif
-        end do
+        c(i)=find_domain_id(order(i),bound_key,ndomain)
      end do
      do i=1,nn
         c(i)=MOD(c(i)-1,ncpu)+1
@@ -703,7 +689,8 @@ subroutine cmp_cpumap_modified(x,c,nn,particle_cpu,cpu_list)
   real(dp),dimension(1:nvector,1:ndim), intent(in)::x
   integer ,dimension(1:nvector), intent(out)::c
 
-  integer::i,idom , idx, found
+  integer::i, idx, found
+  integer,external::find_domain_id
   real(qdp),dimension(1:nvector),save::order
 
 
@@ -730,15 +717,7 @@ subroutine cmp_cpumap_modified(x,c,nn,particle_cpu,cpu_list)
          end if
 
          if (found==-1) then
-              do idom=1,ndomain
-                 if(    order(i) .ge. bound_key(idom-1) .and. &
-                      & order(i) .lt. bound_key(idom)) then
-                    c(i)=idom
-                    found = 1
-                  exit
-
-                 endif
-              end do
+              c(i)=find_domain_id(order(i),bound_key,ndomain)
          end if
 
      end do
@@ -766,21 +745,44 @@ subroutine cmp_dommap(x,c,nn)
   integer ,dimension(1:nvector)::c
   real(dp),dimension(1:nvector,1:ndim)::x
 
-  integer::i,idom
+  integer::i
+  integer,external::find_domain_id
   real(qdp),dimension(1:nvector),save::order
 
   call cmp_ordering(x,order,nn)
   do i=1,nn
-     c(i)=ndomain ! default value
-     do idom=1,ndomain
-        if(    order(i).ge.bound_key(idom-1).and. &
-             & order(i).lt.bound_key(idom  ))then
-           c(i)=idom
-        endif
-     end do
+     c(i)=find_domain_id(order(i),bound_key,ndomain)
   end do
 
 end subroutine cmp_dommap
+!#########################################################################
+!#########################################################################
+!#########################################################################
+!#########################################################################
+integer function find_domain_id(key,bkey,ndom)
+  use amr_parameters, only: qdp
+  implicit none
+  integer,intent(in)::ndom
+  real(qdp),intent(in)::key
+  real(qdp),dimension(0:ndom),intent(in)::bkey
+  integer::lo,hi,mid
+
+  if(key.lt.bkey(0).or.key.ge.bkey(ndom))then
+     find_domain_id=ndom
+     return
+  end if
+  lo=1
+  hi=ndom
+  do while(lo<hi)
+     mid=lo+(hi-lo)/2
+     if(bkey(mid).le.key)then
+        lo=mid+1
+     else
+        hi=mid
+     end if
+  end do
+  find_domain_id=lo
+end function find_domain_id
 !#########################################################################
 !#########################################################################
 !#########################################################################

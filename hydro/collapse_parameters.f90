@@ -26,6 +26,6 @@ module collapse_commons
   real(dp)::vx_tot,vy_tot,vz_tot,v_rms
   integer::count_vrms
   integer::n_size
-  real(dp),dimension(1:3,1:100,1:100,1:100)::q_idl
+  real(dp),dimension(:,:,:,:),allocatable::q_idl
 
 end module collapse_commons
