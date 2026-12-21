@@ -26,7 +26,7 @@ cp rt/*.f90 $tmp_dir
 for file in `find $PATCHDIR -name "*.f90" -printf "%f\n"`
 do
     echo $file
-    diff -u  $tmp_dir/$file $PATCHDIR$file > $PATCHDIR/$file"_diff"
+    diff -u  $tmp_dir/$file $PATCHDIR/$file > $PATCHDIR/$file"_diff"
 done
 
 rm -r $tmp_dir
