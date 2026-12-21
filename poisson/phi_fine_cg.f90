@@ -75,6 +75,7 @@ subroutine phi_fine_cg(ilevel,icount)
   rhs_norm=rhs_norm_all
 #endif
   rhs_norm=DSQRT(rhs_norm/dble(twotondim*numbtot(1,ilevel)))
+  if(rhs_norm==0.0d0)rhs_norm=1.0d0 ! Only used to normalise the printed error
 
   !==============================================
   ! Compute r = b - Ax and store it into f(i,1)
@@ -108,6 +109,12 @@ subroutine phi_fine_cg(ilevel,icount)
           & MPI_COMM_WORLD,info)
      r2=r2_all
 #endif
+
+     ! Phi is already the exact solution
+     if(r2==0.0d0)then
+        error=0.0d0
+        exit
+     end if
 
      !====================================
      ! Compute beta factor
