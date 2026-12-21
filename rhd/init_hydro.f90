@@ -123,7 +123,7 @@ subroutine init_hydro
                     uold(ind_grid(i)+iskip,5)=rr(i)*h*lor**2-pp(i)
 
                     do ivar=6,nvar
-                       uold(ind_grid(i)+iskip,ivar)= uold(ind_grid(i)+iskip,ivar)*uold(ind_grid(i)+iskip,1)*lor
+                       uold(ind_grid(i)+iskip,ivar)= uold(ind_grid(i)+iskip,ivar)*uold(ind_grid(i)+iskip,1)
                     enddo
                  end do
               end do

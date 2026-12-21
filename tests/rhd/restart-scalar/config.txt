@@ -1,0 +1,2 @@
+FLAGS: NDIM=1 SOLVER=rhd NPSCAL=1 PATCH=../tests/rhd/restart-scalar
+RESTART: true
