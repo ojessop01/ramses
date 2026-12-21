@@ -71,6 +71,16 @@ subroutine thermal_feedback(ilevel)
      else
         open(ilun, file=fileloc, status="old", position="append", action="write", form='formatted')
      endif
+     ! Send the token
+#ifndef WITHOUTMPI
+     if(IOGROUPSIZE>0) then
+        if(mod(myid,IOGROUPSIZE)/=0 .and.(myid.lt.ncpu))then
+           dummy_io=1
+           call MPI_SEND(dummy_io,1,MPI_INTEGER,myid-1+1,tag, &
+                & MPI_COMM_WORLD,info2)
+        end if
+     endif
+#endif
   endif
 
 
