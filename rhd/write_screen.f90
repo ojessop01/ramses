@@ -13,7 +13,7 @@ subroutine write_screen
   integer     ,dimension(:),allocatable::ind_grid,ind_cell,ind_sort,ll,ll_all
   real(dp),dimension(:),allocatable::rr,et,ei,dd,uu,vv,ww,mm,gg,dtot!!
   real(dp),dimension(:),allocatable::rr_all,et_all,ei_all!!
-  real(dp),dimension(:),allocatable::dd_all,uu_all,mm_all,gg_all,dtot_all!!
+  real(dp),dimension(:),allocatable::dd_all,uu_all,vv_all,ww_all,mm_all,gg_all,dtot_all!!
   real(dp),allocatable,dimension(:,:)::qq ! primitive variables
   integer,dimension(1:ncpu)::iskip,ncell_loc,ncell_all
   real(dp) :: lor,entho ! Lorentz factor
@@ -81,12 +81,12 @@ subroutine write_screen
   allocate(uu(1:ncell),ll(1:ncell),gg(1:ncell),vv(1:ncell),ww(1:ncell))
   allocate(rr_all(1:ncell),mm_all(1:ncell),dd_all(1:ncell),dtot_all(1:ncell))
   allocate(et_all(1:ncell),ei_all(1:ncell))
-  allocate(uu_all(1:ncell),ll_all(1:ncell),gg_all(1:ncell))
+  allocate(uu_all(1:ncell),vv_all(1:ncell),ww_all(1:ncell),ll_all(1:ncell),gg_all(1:ncell))
   allocate(qq(1:ncell,1:nvar))
   rr=0.0D0; mm=0.0D0; dd=0.0D0; dtot=0.0D0; et=0.0D0
   ei=0.0D0; uu=0.0D0; vv=0.0d0 ; ww=0.0d0 ; gg=0.0D0; ll=0
   rr_all=0.0D0; mm_all=0.0D0; dd_all=0.0D0; dtot_all=0.0D0; et_all=0.0D0
-  ei_all=0.0D0; uu_all=0.0D0; gg_all=0.0D0; ll_all=0
+  ei_all=0.0D0; uu_all=0.0D0; vv_all=0.0D0; ww_all=0.0D0; gg_all=0.0D0; ll_all=0
   qq=0.0d0
 
   icell=iskip(myid)
@@ -220,17 +220,17 @@ subroutine write_screen
   call MPI_ALLREDUCE(et,et_all,ncell,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(ei,ei_all,ncell,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(uu,uu_all,ncell,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(vv,vv_all,ncell,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(ww,ww_all,ncell,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(gg,gg_all,ncell,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(ll,ll_all,ncell,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
-  call MPI_ALLREDUCE(rr,rr_all,ncell,MPI_DOUBLE_PRECISION,MPI_SUM,MPI_COMM_WORLD,info)
   rr=rr_all; mm=mm_all; dd=dd_all; dtot=dtot_all; et=et_all
-  ei=ei_all; uu=uu_all; gg=gg_all; ll=ll_all
+  ei=ei_all; uu=uu_all; vv=vv_all; ww=ww_all; gg=gg_all; ll=ll_all
 #endif
 
   if(myid==1)then
      write(*,*)'====================================================================='
-        write(*,*)'lev      x           d          u         v         w          P'
-     endif
+     write(*,*)'lev      x           d          u         v         w          P'
      ! Sort radius
      allocate(ind_sort(1:ncell))
      call quick_sort(rr,ind_sort,ncell)
@@ -260,9 +260,9 @@ subroutine write_screen
 
   ! Deallocate local arrays
   deallocate(mm,rr,dd,dtot,et,ei,uu,vv,ww,ll,gg)
-  deallocate(mm_all,rr_all,dd_all,dtot_all,et_all,ei_all,uu_all,ll_all,gg_all)
+  deallocate(mm_all,rr_all,dd_all,dtot_all,et_all,ei_all,uu_all,vv_all,ww_all,ll_all,gg_all)
 
-!end if
+  end if
 
 #ifndef WITHOUTMPI
   call MPI_BARRIER(MPI_COMM_WORLD,info)
