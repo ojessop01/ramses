@@ -763,6 +763,7 @@ contains
     end do
 
     ! Allocate communicator structures (emission)
+    jpart=npart
     if(emission_part(1)%nactive>0)then
        allocate(emission_part(1)%cpuid(emission_part(1)%nactive))
        allocate(emission_part(1)%nparts(emission_part(1)%nactive))
