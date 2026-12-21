@@ -21,8 +21,8 @@ length_x=10.0
 length_y=10.0
 length_z=10.0
 exp_region=10.0
-d_region=1.0
-p_region=1.0
+d_region=2.0
+p_region=2.0
 /
 
 &OUTPUT_PARAMS
