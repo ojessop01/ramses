@@ -176,7 +176,7 @@ subroutine riemann_hllc(qleft,qright,fgdnv)
   vlsq   =vnl**2+vp1l**2+vp2l**2
   vrsq   =vnr**2+vp1r**2+vp2r**2
   vplsq  =vp1l**2+vp2l**2
-  vprsq  =vp1l**2+vp2l**2
+  vprsq  =vp1r**2+vp2r**2
 
   ! lorentz factors
   lorl=(1.0d0-vlsq)**(-1./2.)
@@ -328,7 +328,7 @@ subroutine riemann_hll(qleft,qright,fgdnv)
   vlsq   =vnl**2+vp1l**2+vp2l**2
   vrsq   =vnr**2+vp1r**2+vp2r**2
   vplsq  =vp1l**2+vp2l**2
-  vprsq  =vp1l**2+vp2l**2
+  vprsq  =vp1r**2+vp2r**2
 
 
   ! lorentz factors
@@ -339,7 +339,7 @@ subroutine riemann_hll(qleft,qright,fgdnv)
   !wave speeds
 
   factorl = cfleft *(sqrt(1.0d0-vnl**2-cfleft**2 *vplsq))/lorl
-  factorr = cfright*(sqrt(1.0d0-vnl**2-cfright**2*vprsq))/lorr
+  factorr = cfright*(sqrt(1.0d0-vnr**2-cfright**2*vprsq))/lorr
 
   lleftp =(vnl*(1.0d0- cfleft**2) +factorl)/(1.0d0- cfleft**2*vlsq)
   lleftm =(vnl*(1.0d0- cfleft**2) -factorl)/(1.0d0- cfleft**2*vlsq)
