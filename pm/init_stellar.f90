@@ -11,7 +11,7 @@ subroutine init_stellar
     integer:: ilun
     logical::eof=.false.
     character(len=80):: fileloc
-    character(len=5):: nchar, ncharcpu
+    character(len=5):: nchar
     integer:: idim
     integer::sid
     real(dp)::sm,stform,stlife
@@ -32,8 +32,8 @@ subroutine init_stellar
         call title(nrestart, nchar)
 
         if(IOGROUPSIZEREP > 0) then
-            call title(((myid - 1) / IOGROUPSIZEREP) + 1, ncharcpu)
-            fileloc='output_'//TRIM(nchar)//'/group_'//TRIM(ncharcpu)//'/stellar_'//TRIM(nchar)//'.csv'
+            ! The stellar csv is written by rank 1 only, i.e. in group_00001
+            fileloc='output_'//TRIM(nchar)//'/group_00001/stellar_'//TRIM(nchar)//'.csv'
         else
             fileloc='output_'//TRIM(nchar)//'/stellar_'//TRIM(nchar)//'.csv'
         end if
