@@ -349,8 +349,8 @@ subroutine init_amr
      trestart = t
 
      ! determine moment of next output
-     tout_next = (floor(t/delta_tout)+1)*delta_tout
-     aout_next = (floor(aexp/delta_aout)+1)*delta_aout
+     if(delta_tout < HUGE(1.0D0)) tout_next = (floor(t/delta_tout)+1)*delta_tout
+     if(delta_aout < HUGE(1.0D0)) aout_next = (floor(aexp/delta_aout)+1)*delta_aout
      iout = 1
      if (.not.all(tout==HUGE(1.0D0))) then
         do while(tout(iout)<=t)
