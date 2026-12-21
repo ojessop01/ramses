@@ -93,7 +93,9 @@ subroutine init_hydro
         write(*,*)'Restart - Non-thermal pressure / Passive scalar mapping'
         write(*,'(A50)')"__________________________________________________"
         do i=1,nvar2-nhydro
-            if(remap_pscalar(i).gt.0) then
+            if(i.gt.nvar-nhydro)then
+               write(*,'(A,I3,A)') ' Restart var',i+nhydro,' read but not loaded'
+            else if(remap_pscalar(i).gt.0) then
                write(*,'(A,I3,A,I3)') ' Restart var',i+nhydro,' loaded in var',remap_pscalar(i)
             else if(remap_pscalar(i).gt.-1)then
                write(*,'(A,I3,A)') ' Restart var',i+nhydro,' read but not loaded'
