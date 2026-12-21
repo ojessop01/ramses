@@ -3396,6 +3396,7 @@ subroutine make_galaxies()
         do idim=1,ndim
            write(ilun)xp_out(1:nstride,idim)
            write(ilun)vp_out(1:nstride,idim)
+           write(ilun)mp_out(1:nstride,idim)
         end do
         write(ilun)zp_out(1:nstride)
         do idim=1,ndim
