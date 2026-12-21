@@ -2233,6 +2233,8 @@ subroutine allocate_unbinding_arrays()
   allocate(contributes(1:npartmax))      ! particle contributes to clump properties or not
   contributes=.true.
 
+  allocate(clmp_mass_exclusive(1:npeaks_max))
+  clmp_mass_exclusive = 0d0
 
 
   !------------------------
@@ -2245,9 +2247,6 @@ subroutine allocate_unbinding_arrays()
 
     allocate(most_bound_pid(1:npeaks_max, 1:nmost_bound))
     most_bound_pid = 0
-
-    allocate(clmp_mass_exclusive(1:npeaks_max))
-    clmp_mass_exclusive = 0d0
 
     ! allocate(clmp_vel_exclusive(1:npeaks_max, 1:3))
     ! clmp_vel_exclusive = 0
@@ -2286,6 +2285,8 @@ subroutine deallocate_unbinding_arrays()
   deallocate(clmppart_first)
   deallocate(clmppart_next)
   deallocate(nclmppart)
+  ! With merger trees, it is deallocated in deallocate_mergertree
+  if(.not. make_mergertree) deallocate(clmp_mass_exclusive)
 
   return
 
