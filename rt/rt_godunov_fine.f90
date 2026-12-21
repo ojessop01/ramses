@@ -457,7 +457,7 @@ SUBROUTINE rt_godfine1(ind_grid, ncache, ilevel, dt)
         do ivar=1,nrtvar
            ! For VSLA, when updating coarser level, rescale radiation flux
            ! to the expression which would be seen from there.
-           rt_c_diff = rt_c(ilevel-1)/rt_c(ilevel)
+           rt_c_diff = rt_c(max(ilevel-1,1))/rt_c(ilevel)
            if (mod(ivar,ndim+1)==1) then
               rt_c_diff=1.d0
            end if
@@ -492,7 +492,7 @@ SUBROUTINE rt_godfine1(ind_grid, ncache, ilevel, dt)
         ! Conservative update of new state variables
         do ivar=1,nrtvar
            ! Rescale for VSLA, as above
-           rt_c_diff = rt_c(ilevel-1)/rt_c(ilevel)
+           rt_c_diff = rt_c(max(ilevel-1,1))/rt_c(ilevel)
            if (mod(ivar,ndim+1)==1) then
               rt_c_diff=1.d0
            end if
