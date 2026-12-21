@@ -1476,8 +1476,8 @@ SUBROUTINE heat_unresolved_HII_regions_vsweep(ind_grid,ngrid,ilevel)
                    * nH(i)/scale_nH/scale_T2/(gamma-1.0)  &
                    + ekk(i) + err(i) + emag(i)
               ! Set ionised fraction to 1:
-              if(isH2) uold(ind_leaf(i),iIons-1+ixHI) = 1d-3 * nH(i) ! Need to find eq. value
-              uold(ind_leaf(i),iIons-1+ixHII) = (1d0 - 1d-3) * nH(i)
+              if(isH2) uold(ind_leaf(i),iIons-1+ixHI) = 1d-3 * nH(i)/scale_nH ! Need to find eq. value
+              uold(ind_leaf(i),iIons-1+ixHII) = (1d0 - 1d-3) * nH(i)/scale_nH
            endif
         end do
      endif
