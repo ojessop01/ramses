@@ -985,6 +985,11 @@ SUBROUTINE inp_SED_table(age, Z, nProp, same, ret)
      end if
   endif
 
+  if(is_SED_single_Z)then ! There is no iz+1
+     ret = da0 * SED_table(ia+1, iz, :, nProp) + da1 * SED_table(ia, iz, :, nProp)
+     return
+  endif
+
   ret = da0 * dz0 * SED_table(ia+1, iz+1, :, nProp) + &
         da1 * dz0 * SED_table(ia,   iz+1, :, nProp) + &
         da0 * dz1 * SED_table(ia+1, iz,   :, nProp) + &
