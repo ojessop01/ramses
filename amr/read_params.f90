@@ -10,6 +10,7 @@ subroutine read_params
   !--------------------------------------------------
   integer::i,narg
   character(LEN=80)::infile, info_file
+  character(LEN=13)::info_dir
   character(LEN=80)::cmdarg
   character(LEN=5)::nchar
   logical::nml_ok, info_ok
@@ -143,12 +144,15 @@ endif
 ! otherwise look for earlier outputs
 if (myid==1 .and. nrestart .gt. 0) then
    call title(nrestart,nchar)
-   info_file='output_'//TRIM(nchar)//'/info_'//TRIM(nchar)//'.txt'
+   ! With IOGROUPSIZEREP, the info file is written by the first group
+   info_dir='/'
+   if(IOGROUPSIZEREP>0)info_dir='/group_00001/'
+   info_file='output_'//TRIM(nchar)//TRIM(info_dir)//'info_'//TRIM(nchar)//'.txt'
    inquire(file=info_file, exist=info_ok)
    do while(.not. info_ok .and. nrestart .gt. 1)
       nrestart = nrestart - 1
       call title(nrestart,nchar)
-      info_file='output_'//TRIM(nchar)//'/info_'//TRIM(nchar)//'.txt'
+      info_file='output_'//TRIM(nchar)//TRIM(info_dir)//'info_'//TRIM(nchar)//'.txt'
       inquire(file=info_file, exist=info_ok)
    enddo
 endif

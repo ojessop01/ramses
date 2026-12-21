@@ -16,7 +16,7 @@ subroutine init_sink
   logical::eof,ic_sink, exists_sink_restart=.false.
   character(LEN=80)::filename
   character(LEN=80)::fileloc
-  character(LEN=5)::nchar,ncharcpu
+  character(LEN=5)::nchar
 
   integer::sid,slevel
   real(dp)::sm1,sx1,sx2,sx3,sv1,sv2,sv3,sl1,sl2,sl3
@@ -147,8 +147,8 @@ subroutine init_sink
      call title(nrestart,nchar)
 
      if(IOGROUPSIZEREP>0)then
-        call title(((myid-1)/IOGROUPSIZEREP)+1,ncharcpu)
-        fileloc='output_'//TRIM(nchar)//'/group_'//TRIM(ncharcpu)//'/sink_'//TRIM(nchar)//'.csv'
+        ! The sink file is written by the first process only
+        fileloc='output_'//TRIM(nchar)//'/group_00001/sink_'//TRIM(nchar)//'.csv'
      else
         fileloc='output_'//TRIM(nchar)//'/sink_'//TRIM(nchar)//'.csv'
      endif
