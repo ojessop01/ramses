@@ -66,8 +66,8 @@ subroutine hydro_refine(ug,um,ud,ok,nn)
 
            ! x direction
            qvarg(3)=ug(k,2) ; qvarm(3)=um(k,2)  ; qvard(3)=ud(k,2)
-           qvarg(4)=ug(k,3) ; qvarm(4)=um(k,3)  ; qvard(3)=ud(k,3)
-           qvarg(5)=ug(k,4) ; qvarm(5)=um(k,4)  ; qvard(3)=ud(k,4)
+           qvarg(4)=ug(k,3) ; qvarm(4)=um(k,3)  ; qvard(4)=ud(k,3)
+           qvarg(5)=ug(k,4) ; qvarm(5)=um(k,4)  ; qvard(5)=ud(k,4)
            call find_speed_info(qvarg,vg)
            call find_speed_info(qvarm,vm)
            call find_speed_info(qvard,vd)
@@ -80,8 +80,8 @@ subroutine hydro_refine(ug,um,ud,ok,nn)
 
            ! y direction
            qvarg(3)=ug(k,3) ; qvarm(3)=um(k,3)  ; qvard(3)=ud(k,3)
-           qvarg(4)=ug(k,2) ; qvarm(4)=um(k,2)  ; qvard(3)=ud(k,2)
-           qvarg(5)=ug(k,4) ; qvarm(5)=um(k,4)  ; qvard(3)=ud(k,4)
+           qvarg(4)=ug(k,2) ; qvarm(4)=um(k,2)  ; qvard(4)=ud(k,2)
+           qvarg(5)=ug(k,4) ; qvarm(5)=um(k,4)  ; qvard(5)=ud(k,4)
            call find_speed_info(qvarg,vg)
            call find_speed_info(qvarm,vm)
            call find_speed_info(qvard,vd)
@@ -95,8 +95,8 @@ subroutine hydro_refine(ug,um,ud,ok,nn)
 
            ! z direction
            qvarg(3)=ug(k,4) ; qvarm(3)=um(k,4)  ; qvard(3)=ud(k,4)
-           qvarm(4)=ug(k,3) ; qvarm(4)=um(k,3)  ; qvard(3)=ud(k,3)
-           qvard(5)=ug(k,2) ; qvarm(5)=um(k,2)  ; qvard(3)=ud(k,2)
+           qvarg(4)=ug(k,3) ; qvarm(4)=um(k,3)  ; qvard(4)=ud(k,3)
+           qvarg(5)=ug(k,2) ; qvarm(5)=um(k,2)  ; qvard(5)=ud(k,2)
            call find_speed_info(qvarg,vg)
            call find_speed_info(qvarm,vm)
            call find_speed_info(qvard,vd)
@@ -115,9 +115,9 @@ subroutine hydro_refine(ug,um,ud,ok,nn)
   if(err_grad_lor >= 0.)then
 
         do k=1,nn
-           lorg=(1.-ug(k,2)**2-ug(k,3)**2-ug(k,4)**4)**(-1./2.)
-           lorm=(1.-um(k,2)**2-um(k,3)**2-um(k,4)**4)**(-1./2.)
-           lord=(1.-ud(k,2)**2-ud(k,3)**2-ud(k,4)**4)**(-1./2.)
+           lorg=(1.-ug(k,2)**2-ug(k,3)**2-ug(k,4)**2)**(-1./2.)
+           lorm=(1.-um(k,2)**2-um(k,3)**2-um(k,4)**2)**(-1./2.)
+           lord=(1.-ud(k,2)**2-ud(k,3)**2-ud(k,4)**2)**(-1./2.)
            error=2.0d0*MAX( &
                 & ABS((lord-lorm)/(lord +lorm )) , &
                 & ABS((lorg-lorm)/(lorg+lorm  )))
