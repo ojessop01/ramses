@@ -205,9 +205,11 @@ subroutine adaptive_loop
         if(walltime_hrs.gt.0d0) then
            wallsec = walltime_hrs*3600     ! Convert from hours to seconds
            dumpsec = minutes_dump*60       ! Convert minutes before end to seconds
-           if(wallsec-dumpsec.lt.tt2-tstart) then
+           ! All ranks have to take the same decision
+           if(myid==1)finish_run=(wallsec-dumpsec.lt.tt2-tstart)
+           call MPI_BCAST(finish_run,1,MPI_LOGICAL,0,MPI_COMM_WORLD,info)
+           if(finish_run) then
               output_now=.true.
-              finish_run=.true.
               if(myid==1) write(*,*) 'Dumping snapshot before walltime runs out'
               ! Now set walltime to a negative number so we don't keep printing outputs
               walltime_hrs = -1d0
