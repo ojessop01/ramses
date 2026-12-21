@@ -23,7 +23,11 @@ subroutine load_balance
   integer::igrid,ncache,ilevel,i,ind,info
   integer::idim,ivar,icpu,jcpu,kcpu
   integer::nxny,ix,iy,iz,iskip
+#ifdef LONGINT
+  integer(kind=8),dimension(nlevelmax,3)::comm_buffin,comm_buffout
+#else
   integer,dimension(nlevelmax,3)::comm_buffin,comm_buffout
+#endif
 #endif
 
   if(ncpu==1)return
@@ -189,9 +193,15 @@ subroutine load_balance
      comm_buffin(ilevel,2)=numbl(myid,ilevel)
      comm_buffin(ilevel,3)=numbl(myid,ilevel)
   end do
+#ifdef LONGINT
+  call MPI_ALLREDUCE(comm_buffin(1,1),comm_buffout(1,1),nlevelmax,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(comm_buffin(1,2),comm_buffout(1,2),nlevelmax,MPI_INTEGER8,MPI_MIN,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(comm_buffin(1,3),comm_buffout(1,3),nlevelmax,MPI_INTEGER8,MPI_MAX,MPI_COMM_WORLD,info)
+#else
   call MPI_ALLREDUCE(comm_buffin(1,1),comm_buffout(1,1),nlevelmax,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(comm_buffin(1,2),comm_buffout(1,2),nlevelmax,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(comm_buffin(1,3),comm_buffout(1,3),nlevelmax,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+#endif
   call MPI_ALLREDUCE(used_mem        ,used_mem_tot     ,1        ,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
   do ilevel=1,nlevelmax
      numbtot(1,ilevel)=comm_buffout(ilevel,1)
@@ -307,7 +317,7 @@ subroutine cmp_new_cpu_map
   real(qdp),dimension(0:ndomain)::bound_key_loc
   integer,dimension(1:nvector),save::dom
   real(qdp),dimension(1:nvector),save::order_min,order_max
-  integer,dimension(1:MAXLEVEL),save::niter_cost
+  integer(kind=8),dimension(1:MAXLEVEL),save::niter_cost
 
   real(dp),dimension(1:1,1:ndim),save :: xx_tmp
   integer,dimension(1:1),save :: c_tmp
@@ -322,13 +332,12 @@ subroutine cmp_new_cpu_map
 
   ! Compute time step related cost
   if(cost_weighting)then
-     niter_cost(levelmin)=1
-     if (nlevelmax - levelmin - 1 > 31) write(*,*) 'Warning load_balance: niter_cost may need to become a kind=8 integer'
+     niter_cost(levelmin)=1_8
      do ilevel=levelmin+1,nlevelmax
-        niter_cost(ilevel)=nsubcycle(ilevel-1)*niter_cost(ilevel-1)
+        niter_cost(ilevel)=int(nsubcycle(ilevel-1),kind=8)*niter_cost(ilevel-1)
      end do
   else
-     niter_cost(levelmin:nlevelmax)=1
+     niter_cost(levelmin:nlevelmax)=1_8
   endif
 
   if(verbose) print *,"Entering cmp_new_cpu_map"
@@ -445,12 +454,12 @@ subroutine cmp_new_cpu_map
                           flag1(ncell)=flag1(ncell)+numbp(ind_grid(i))
                        endif
                     end if
-                    wflag = flag1(ncell)*niter_cost(ilevel)
-                    if (wflag > 2147483647) then
+                    wflag = int(flag1(ncell),kind=8)*niter_cost(ilevel)
+                    if (wflag > 2147483647_8) then
                        write(*,*) ' wrong type for flag1 --> change to integer kind=8: ',wflag
                        call clean_stop
                     endif
-                    flag1(ncell)=flag1(ncell)*niter_cost(ilevel)
+                    flag1(ncell)=int(wflag)
                     npart_sub(isub)=npart_sub(isub)+flag1(ncell)
                     hilbert_key(ncell)=order_max(ncell_loc)
                  end if
