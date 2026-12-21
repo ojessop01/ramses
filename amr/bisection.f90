@@ -420,7 +420,7 @@ contains
       nc=2**lev; nxny=nx*ny
       do i=1,nc
          lmost=bisec_hist_bounds(i); rmost=bisec_hist_bounds(i+1)-1       ! note the -1
-         do while(rmost-lmost>0)
+         do while(rmost-lmost>=0)
             ! compute the dir coordinate of center of leftmost cell
             ! corresponding cell id
             icell=bisec_ind_cell(lmost)
@@ -455,7 +455,7 @@ contains
                rmost=rmost-1
             end if
          end do
-         ! NOTE : rmost==lmost by now
+         ! NOTE : lmost==rmost+1 by now: [start,lmost-1] is left of the wall
          ! new histogram splitting bounds
          new_hist_bounds(2*i-1) = bisec_hist_bounds(i)
          new_hist_bounds(2*i  ) = lmost
@@ -607,7 +607,7 @@ contains
                ix=((icell-1)-iy*nx-iz*nxny)
 
                iarray = (/ ix, iy, iz /)
-               cell_coord = scale* ( dble(iarray(dir))-0.5d0 ) * dx
+               cell_coord = scale*(dble(iarray(dir))+0.5d0-dble(icoarse_array(dir)))
             else
                ! refined cell : extract grid id and subcell id
                isubcell = ((icell-ncoarse)/ngridmax)+1
