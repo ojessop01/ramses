@@ -1696,17 +1696,11 @@ SUBROUTINE write_UVgroups_tables()
      write(10,*) UV_nz
 
      do i = 1,UV_nz
-        write(10,901)                                                    &
-                UV_zeds(i)           ,                                   &
-                UV_groups_table(i,ip,1), UV_groups_table(i,ip,2),        &
-                UV_groups_table(i,ip,3), UV_groups_table(i,ip,4),        &
-                UV_groups_table(i,ip,5), UV_groups_table(i,ip,6),        &
-                UV_groups_table(i,ip,7), UV_groups_table(i,ip,8)
+        write(10,901) UV_zeds(i), UV_groups_table(i,ip,:)
      end do
      close(10)
   end do
-901 format (f21.6,   f21.6,   f21.6,   1pe21.6, &
-          & 1pe21.6, 1pe21.6, 1pe21.6, 1pe21.6, 1pe21.6  )
+901 format (f21.6,   f21.6,   f21.6,   *(1pe21.6))
 END SUBROUTINE write_UVgroups_tables
 
 END MODULE UV_module
