@@ -32,11 +32,11 @@ extern "C" void aton_validate_(
 	  bad = true;
 	}
 
-	if (isnan(cpu_e[b])) {
+	if (std::isnan(cpu_e[b])) {
 	  printf("(%d) nan cpu_e\n", *label);
 	  bad = true;
 	}
-	if (isinf(cpu_e[b])) {
+	if (std::isinf(cpu_e[b])) {
 	  printf("(%d) inf cpu_e\n", *label);
 	  bad = true;
 	}
@@ -45,11 +45,11 @@ extern "C" void aton_validate_(
 	  bad = true;
 	}
 
-	if (isnan(cpu_t[b])) {
+	if (std::isnan(cpu_t[b])) {
 	  printf("(%d) nan cpu_t\n", *label);
 	  bad = true;
 	}
-	if (isinf(cpu_t[b])) {
+	if (std::isinf(cpu_t[b])) {
 	  printf("(%d) inf cpu_t\n", *label);
 	  bad = true;
 	}
@@ -58,11 +58,11 @@ extern "C" void aton_validate_(
 	  bad = true;
 	}
 
-	if (isnan(cpu_x[b])) {
+	if (std::isnan(cpu_x[b])) {
 	  printf("(%d) nan cpu_x\n", *label);
 	  bad = true;
 	}
-	if (isinf(cpu_x[b])) {
+	if (std::isinf(cpu_x[b])) {
 	  printf("(%d) inf cpu_x\n", *label);
 	  bad = true;
 	}
@@ -75,27 +75,27 @@ extern "C" void aton_validate_(
 	  bad = true;
 	}
 
-	if (isnan(cpu_f[b+0*NCELL4])) {
+	if (std::isnan(cpu_f[b+0*NCELL4])) {
 	  printf("(%d) nan cpu_f_x\n", *label);
 	  bad = true;
 	}
-	if (isnan(cpu_f[b+1*NCELL4])) {
+	if (std::isnan(cpu_f[b+1*NCELL4])) {
 	  printf("(%d) nan cpu_f_y\n", *label);
 	  bad = true;
 	}
-	if (isnan(cpu_f[b+2*NCELL4])) {
+	if (std::isnan(cpu_f[b+2*NCELL4])) {
 	  printf("(%d) nan cpu_f_z\n", *label);
 	  bad = true;
 	}
-	if (isinf(cpu_f[b+0*NCELL4])) {
+	if (std::isinf(cpu_f[b+0*NCELL4])) {
 	  printf("(%d) inf cpu_f_x\n", *label);
 	  bad = true;
 	}
-	if (isinf(cpu_f[b+1*NCELL4])) {
+	if (std::isinf(cpu_f[b+1*NCELL4])) {
 	  printf("(%d) inf cpu_f_y\n", *label);
 	  bad = true;
 	}
-	if (isinf(cpu_f[b+2*NCELL4])) {
+	if (std::isinf(cpu_f[b+2*NCELL4])) {
 	  printf("(%d) inf cpu_f_z\n", *label);
 	  bad = true;
 	}
