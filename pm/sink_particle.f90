@@ -547,7 +547,7 @@ subroutine kill_entire_cloud(ilevel)
                  end if
                  ip=ip+1
                  ind_part(ip)=ipart
-                 ind_grid_part(ip)=ig
+                 ind_grid_part(ip)=igrid
               endif
               if(ip==nvector)then
                  call remove_list(ind_part,ind_grid_part,ip)
@@ -2197,6 +2197,15 @@ subroutine update_sink(ilevel)
                  vsink(isink,1:ndim) = vcom(1:3)
                  lsink(isink,1:ndim) = lcom(1:ndim)+lsink(isink,1:ndim)+lsink(jsink,1:ndim)
                  tsink(isink)        = min(tsink(isink),tsink(jsink))
+                 ! check whether there are stellar particles attached to the merged sinks
+                 if(stellar)then
+                     do istellar = 1, nstellar
+                         if(id_stellar(istellar).eq.idsink(jsink) .or. &
+                              & id_stellar(istellar).eq.idsink(isink))then
+                             id_stellar(istellar) = min(idsink(isink),idsink(jsink))
+                         endif
+                     end do
+                 endif
                  idsink(isink)       = min(idsink(isink),idsink(jsink))
 
                  ! Store jump in new sink coordinates
@@ -2212,15 +2221,6 @@ subroutine update_sink(ilevel)
                  delta_mass(jsink)=0
                  delta_mass_lev(jsink,:)=0d0
                  ok_blast_agn_lev(jsink,:)=.false.
-
-                 ! check whether there are stellar particles attached to the merged in sink
-                 if(stellar)then
-                     do istellar = 1, nstellar
-                         if(id_stellar(istellar).eq.idsink(jsink))then
-                             id_stellar(istellar) = idsink(isink)
-                         endif
-                     end do
-                 endif
 
               end if
            end if
@@ -2284,10 +2284,10 @@ subroutine update_sink(ilevel)
 
         ! Gradient descent - Barzilai&Borwein-like
         if (sink_descent) then
-           xsink_graddescent(1:nsink,1:ndim)=0.0
+           xsink_graddescent(isink,1:ndim)=0.0
            fsink_norm=NORM2(fsink(isink,1:ndim))
            gamma_grad_descent = 0.0d0
-           graddescent_over_dt = 0.0d0
+           graddescent_over_dt(isink) = 0.0d0
            if (.not. new_born(isink))then
               do idim=1,ndim
                  gamma_grad_descent = gamma_grad_descent + (xsink(isink,idim)-xsinkold(isink,idim))*(fsink(isink,idim)-fsinkold(isink,idim))
@@ -2524,6 +2524,11 @@ subroutine clean_merged_sinks
            dmfsink(j)=dmfsink(j+1)
            xsink(j,1:ndim)=xsink(j+1,1:ndim)
            vsink(j,1:ndim)=vsink(j+1,1:ndim)
+           vsold(j,1:ndim,:)=vsold(j+1,1:ndim,:)
+           vsnew(j,1:ndim,:)=vsnew(j+1,1:ndim,:)
+           fsink(j,1:ndim)=fsink(j+1,1:ndim)
+           fsink_partial(j,1:ndim,:)=fsink_partial(j+1,1:ndim,:)
+           graddescent_over_dt(j)=graddescent_over_dt(j+1)
            lsink(j,1:ndim)=lsink(j+1,1:ndim)
            new_born(j)=new_born(j+1)
            tsink(j)=tsink(j+1)
@@ -2546,6 +2551,11 @@ subroutine clean_merged_sinks
         dmfsink(nsink+1)=0d0
         xsink(nsink+1,1:ndim)=0d0
         vsink(nsink+1,1:ndim)=0d0
+        vsold(nsink+1,1:ndim,:)=0d0
+        vsnew(nsink+1,1:ndim,:)=0d0
+        fsink(nsink+1,1:ndim)=0d0
+        fsink_partial(nsink+1,1:ndim,:)=0d0
+        graddescent_over_dt(nsink+1)=0d0
         lsink(nsink+1,1:ndim)=0d0
         new_born(nsink+1)=.false.
         tsink(nsink+1)=0d0
