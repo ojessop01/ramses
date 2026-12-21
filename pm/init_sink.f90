@@ -153,16 +153,6 @@ subroutine init_sink
         fileloc='output_'//TRIM(nchar)//'/sink_'//TRIM(nchar)//'.csv'
      endif
 
-     ! Wait for the token
-#ifndef WITHOUTMPI
-     if(IOGROUPSIZE>0) then
-        if (mod(myid-1,IOGROUPSIZE)/=0) then
-           call MPI_RECV(dummy_io,1,MPI_INTEGER,myid-1-1,tag,&
-                & MPI_COMM_WORLD,MPI_STATUS_IGNORE,info2)
-        end if
-     endif
-#endif
-
      nsink=0
      ! Create an empty sink file if the previous snapshot had no sinks.
 #ifndef WITHOUTMPI
@@ -185,6 +175,17 @@ subroutine init_sink
      ! Synchronize all CPUs.
      call MPI_BARRIER(MPI_COMM_WORLD,info2)
 #endif
+
+     ! Wait for the token
+#ifndef WITHOUTMPI
+     if(IOGROUPSIZE>0) then
+        if (mod(myid-1,IOGROUPSIZE)/=0) then
+           call MPI_RECV(dummy_io,1,MPI_INTEGER,myid-1-1,tag,&
+                & MPI_COMM_WORLD,MPI_STATUS_IGNORE,info2)
+        end if
+     endif
+#endif
+
      open(10,file=fileloc,form='formatted')
      eof=.false.
      ! scrolling over the comment lines
