@@ -572,9 +572,14 @@ subroutine coolfine1(ind_grid,ngrid,ilevel)
         do i=1,nleaf
            uold(ind_leaf(i),neul) = T2min(i) + ekk(i) + err(i) + emag(i)
         end do
-     else if(cooling .or. neq_chem)then
+     else if(cooling)then
         do i=1,nleaf
            uold(ind_leaf(i),neul) = T2(i) + T2min(i) + ekk(i) + err(i) + emag(i)
+        end do
+     else if(neq_chem)then
+        ! T2min is only subtracted from T2 if there is cooling
+        do i=1,nleaf
+           uold(ind_leaf(i),neul) = T2(i) + ekk(i) + err(i) + emag(i)
         end do
      endif
 
