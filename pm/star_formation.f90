@@ -38,7 +38,7 @@ subroutine star_formation(ilevel)
   real(dp)::T2,nH,T_poly,cs2,cs2_poly,trel,t_dyn,t_ff,tdec,uvar
   real(dp)::ul,ur,fl,fr,trgv,alpha0
   real(dp)::sigma2,sigma2_comp,sigma2_sole,lapld,flong,ftot,pcomp=0.3d0
-  real(dp)::divv,divv2,curlv,curlva,curlvb,curlvc,curlv2
+  real(dp)::divv,divv2,curlva,curlvb,curlvc,curlv2
   real(dp)::birth_epoch,factG
   real(kind=8)::mlost_all,mtot_all
 #ifndef WITHOUTMPI
@@ -399,9 +399,8 @@ subroutine star_formation(ilevel)
                  trgv      = sigma2/dx_loc**2
                  ! Velocity vector divergence
                  divv      = divv/dx_loc
-                 ! Velocity vector curl
-                 curlv     = (curlva+curlvb+curlvc)/dx_loc
                  divv2     = divv**2
+                 ! Squared norm of the velocity curl
                  curlv2    = (curlva**2+curlvb**2+curlvc**2)/dx_loc**2
                  ! Advect unresolved turbulence if a decay time is defined
                  if(sf_tdiss.gt.0d0) then
