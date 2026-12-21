@@ -689,9 +689,14 @@ subroutine create_output_dirs(filedir)
   integer :: info
 #endif
   integer, parameter :: mode = int(O'755')
+  integer :: group_size
+
+  ! With IOGROUPSIZEREP, the first process of each group creates its own directory
+  group_size = ncpu
+  if (IOGROUPSIZEREP>0) group_size = IOGROUPSIZEREP
 
   if (.not.withoutmkdir) then
-    if (myid==1) then
+    if (mod(myid-1,group_size)==0) then
 #ifdef NOSYSTEM
       filedirini = filedir(1:13)
       call PXFMKDIR(TRIM(filedirini),LEN(TRIM(filedirini)),O'755',info_sys)
@@ -701,7 +706,7 @@ subroutine create_output_dirs(filedir)
       ierr=1
 !      call system(filecmd,ierr)
 !      call EXECUTE_COMMAND_LINE(filecmd,exitstat=ierr,wait=.true.)
-      call mkdir(TRIM(filedir),mode,ierr)
+      call mkdir(TRIM(filedir),mode,ierr,parent=.true.)
       if(ierr.ne.0 .and. ierr.ne.127)then
         write(*,*) 'Error - Could not create ',TRIM(filedir),' error code=',ierr
         call clean_stop
