@@ -339,8 +339,8 @@ subroutine trace1d(q,dq,qm,qp,dx,dt,ngrid)
                  u   = q(l,i,j,k,iu)
                  dax = dq(l,i,j,k,n,1)    ! TVD slopes
                  sa0 = -u*dax             ! Source terms
-                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half*lor   ! Right state
-                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half*lor   ! Left state
+                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half   ! Right state
+                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half   ! Left state
               end do
            end do
         end do
@@ -586,10 +586,10 @@ subroutine trace2d(q,dq,qm,qp,dx,dy,dt,ngrid)
                  dax = dq(l,i,j,k,n,1)    ! TVD slopes
                  day = dq(l,i,j,k,n,2)
                  sa0 = -u*dax-v*day       ! Source terms
-                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half*lor   ! Right state
-                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half*lor   ! Left state
-                 qp(l,i,j,k,n,2) = a - half*day + sa0*dtdy*half*lor   ! Top state
-                 qm(l,i,j,k,n,2) = a + half*day + sa0*dtdy*half*lor   ! Bottom state
+                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half   ! Right state
+                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half   ! Left state
+                 qp(l,i,j,k,n,2) = a - half*day + sa0*dtdy*half   ! Top state
+                 qm(l,i,j,k,n,2) = a + half*day + sa0*dtdy*half   ! Bottom state
               end do
            end do
         end do
@@ -928,12 +928,12 @@ subroutine  trace3d(q,dq,qm,qp,dx,dy,dz,dt,ngrid)
                  day = dq(l,i,j,k,n,2)
                  daz = dq(l,i,j,k,n,3)
                  sa0 = -u*dax-v*day-w*daz     ! Source terms
-                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half*lor  ! Right state
-                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half*lor  ! Left state
-                 qp(l,i,j,k,n,2) = a - half*day + sa0*dtdy*half*lor  ! Bottom state
-                 qm(l,i,j,k,n,2) = a + half*day + sa0*dtdy*half*lor  ! Upper state
-                 qp(l,i,j,k,n,3) = a - half*daz + sa0*dtdz*half*lor  ! Front state
-                 qm(l,i,j,k,n,3) = a + half*daz + sa0*dtdz*half*lor  ! Back state
+                 qp(l,i,j,k,n,1) = a - half*dax + sa0*dtdx*half  ! Right state
+                 qm(l,i,j,k,n,1) = a + half*dax + sa0*dtdx*half  ! Left state
+                 qp(l,i,j,k,n,2) = a - half*day + sa0*dtdy*half  ! Bottom state
+                 qm(l,i,j,k,n,2) = a + half*day + sa0*dtdy*half  ! Upper state
+                 qp(l,i,j,k,n,3) = a - half*daz + sa0*dtdz*half  ! Front state
+                 qm(l,i,j,k,n,3) = a + half*daz + sa0*dtdz*half  ! Back state
               end do
            end do
         end do
