@@ -248,7 +248,7 @@ SUBROUTINE read_rt_params(nml_ok)
      nml_ok=.false.
   endif
 
-  call read_rt_groups()
+  if(rt .or. neq_chem) call read_rt_groups()
 112 format (' Using a level-variable speed of light, with f_c= '20(1pe12.3))
 113 format (' Using a uniform reduced speed of light fraction of f_c='1pe10.3)
 END SUBROUTINE read_rt_params
