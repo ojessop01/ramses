@@ -702,7 +702,7 @@ SUBROUTINE find_speed_info(qvar,vel_info)
 #endif
 
   d2 = half*(B2/d+c2)
-  cf = sqrt( d2 + sqrt(d2**2-c2*A*A/d) )
+  cf = sqrt( d2 + sqrt(max(d2**2-c2*A*A/d,zero)) )
   vel_info = cf+abs(u)
 
 END SUBROUTINE find_speed_info
@@ -736,7 +736,7 @@ SUBROUTINE find_speed_fast(qvar,vel_info)
   end do
 #endif
   d2 = half*(B2/d+c2)
-  cf = sqrt( d2 + sqrt(d2**2-c2*A*A/d) )
+  cf = sqrt( d2 + sqrt(max(d2**2-c2*A*A/d,zero)) )
   vel_info = cf
 
 END SUBROUTINE find_speed_fast
@@ -903,9 +903,13 @@ SUBROUTINE athena_roe(qleft,qright,fmean,zero_flux)
      eim = eim + a(n) * rem(n,5)
      bym = bym + a(n) * rem(n,6)
      bzm = bzm + a(n) * rem(n,7)
-     etm = eim-0.5*(mxm*mxm+mym*mym+mzm*mzm)/dim-0.5*(bx*bx+bym*bym+bzm*bzm)
-     if(dim.le.zero.or.etm.le.zero)then
+     if(dim.le.zero)then
         llf=.true.
+     else
+        etm = eim-0.5*(mxm*mxm+mym*mym+mzm*mzm)/dim-0.5*(bx*bx+bym*bym+bzm*bzm)
+        if(etm.le.zero)then
+           llf=.true.
+        endif
      endif
   end do
 
@@ -964,6 +968,12 @@ SUBROUTINE athena_roe(qleft,qright,fmean,zero_flux)
   fmean(6) = half * fluxby
   fmean(7) = half * fluxmz
   fmean(8) = half * fluxbz
+  ! Internal energy flux (used with pressure_fix), upwinded with the mass flux
+  if(fmean(1)>0)then
+     fmean(nvar+1)=qleft (2)/(gamma-one)/qleft (1)*fmean(1)
+  else
+     fmean(nvar+1)=qright(2)/(gamma-one)/qright(1)*fmean(1)
+  endif
 #if NVAR>NHYDRO
   DO n=nhydro+1,nvar
      if(fmean(1)>0)then

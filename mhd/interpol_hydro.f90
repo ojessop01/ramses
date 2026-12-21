@@ -639,6 +639,14 @@ subroutine interpol_hydro(u1,ind1,u2,nn)
   real(dp),dimension(1:nvector,0:twondim  ,1:6),save::B1
   real(dp),dimension(1:nvector,1:twotondim,1:6),save::B2
 
+  ! Units convention for xc and for the slopes w returned by the
+  ! compute_* routines: lengths are in units of the FINE (child) cell
+  ! size dx_f = dx_c/2. Child centers sit at xc = +/-0.5 dx_f from the
+  ! father center, and w is the increment over one fine cell (i.e. the
+  ! difference between the two children along idim), so that
+  ! u_child = u_father + sum_idim w(idim)*xc(idim).
+  ! Neighbor differences span dx_c = 2 dx_f, hence the factors 0.5
+  ! (one-sided) and 0.25 (central) in the slope routines.
   ! Set position of cell centers relative to grid center
   do ind=1,twotondim
      iz=(ind-1)/4
@@ -832,14 +840,14 @@ subroutine compute_central(a,w,nn)
   integer::nn
   real(dp),dimension(1:nvector,0:twondim)::a
   real(dp),dimension(1:nvector,1:ndim)::w
-  !---------------
-  ! MinMod slope
-  !---------------
+  !---------------------------
+  ! Unlimited Central slope
+  !---------------------------
   integer::i,idim
 
   do idim=1,ndim
      do i=1,nn
-        w(i,idim)=0.5d0*(a(i,2*idim)-a(i,2*idim-1))
+        w(i,idim)=0.25d0*(a(i,2*idim)-a(i,2*idim-1))
      end do
   end do
 
