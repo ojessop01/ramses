@@ -1503,7 +1503,8 @@ SUBROUTINE inp_UV_groups_table(z, ret, z_damp)
      if (z_damp) then
         ! Weaker damping than in the non-RT UV case:
         zr_factor = 2d0*(z/z_reion)**6d0
-        ret = ret * exp(-zr_factor )
+        ! Only the flux is damped, not the photon energies and cross sections
+        ret(:,1) = ret(:,1) * exp(-zr_factor )
      endif
   endif
 END SUBROUTINE inp_UV_groups_table
