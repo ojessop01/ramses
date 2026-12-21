@@ -62,8 +62,8 @@ subroutine rad_step(time_step_user)
 
   ! Choose the radiation time step.
   deltat=cfl*dx/c_light/3.
-  num_steps=time_step_s/deltat
-  num_steps=max(num_steps, 1)
+  num_steps=max(ceiling(time_step_s/deltat), 1)
+  deltat=time_step_s/dble(num_steps)
 
   if (myid.eq.1) then
      write(*,*) 'Starting ATON radiation step:'
