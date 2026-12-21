@@ -435,7 +435,7 @@ contains
                xc_lmost = scale*(dble(iarray(dir))+0.5d0-dble(icoarse_array(dir))) ! TODO : check
             else
                ! refined cell : extract grid id and subcell id
-               isubcell = ((icell-ncoarse)/ngridmax)+1
+               isubcell = ((icell-ncoarse-1)/ngridmax)+1
                igrid = icell - ncoarse - ngridmax*(isubcell-1)
                ! compute subcell center shift
                iz=(isubcell-1)/4
@@ -610,7 +610,7 @@ contains
                cell_coord = scale* ( dble(iarray(dir))-0.5d0 ) * dx
             else
                ! refined cell : extract grid id and subcell id
-               isubcell = ((icell-ncoarse)/ngridmax)+1
+               isubcell = ((icell-ncoarse-1)/ngridmax)+1
                igrid = icell - ncoarse - ngridmax*(isubcell-1)
                ! compute subcell center shift
                iz=(isubcell-1)/4
