@@ -36,7 +36,7 @@
 #######################################################################
 
 # List of directories to scan
-testlist="hydro,mhd,poisson,rt,sink,star,turb,tracer";
+testlist="hydro,mhd,rhd,poisson,rt,sink,star,turb,tracer";
 
 #######################################################################
 # Determine the parameters for running the test suite
