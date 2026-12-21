@@ -88,7 +88,7 @@ end subroutine backup_radiation
 
 subroutine store_radiation(filename)
   use data_common
-  use radiation_commons
+  use radiation_commons, boundary_tag=>tag
   use mpi_mod
   implicit none
 
@@ -134,7 +134,7 @@ end subroutine store_radiation
 
 subroutine restore_radiation
   use data_common
-  use radiation_commons
+  use radiation_commons, boundary_tag=>tag
   use mpi_mod
   implicit none
 
