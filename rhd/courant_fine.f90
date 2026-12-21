@@ -195,7 +195,7 @@ subroutine cmpdt(uu,gg,dx,dt,ncell)
 
 
 #if NDIM == 1
-     dt=min(dt,dx/velx)
+     dt=min(dt,dx*courant_factor/velx)
 #endif
 
 #if NDIM == 2
@@ -203,7 +203,7 @@ subroutine cmpdt(uu,gg,dx,dt,ncell)
 #endif
 
 #if NDIM == 3
-     dt=min(dt,dx/(velx+vely+velz) )
+     dt=min(dt,dx*courant_factor/(velx+vely+velz))
 #endif
 
 
