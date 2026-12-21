@@ -164,8 +164,8 @@ recursive subroutine amr_step(ilevel,icount)
           output_now=.false.
           if (finish_run) then
             ! trick to stop the code after walltime triggered output
-            tout(iout)=t
-            aout(iout)=aexp
+            tout(noutput)=t
+            aout(noutput)=aexp
           endif
         endif
      endif
