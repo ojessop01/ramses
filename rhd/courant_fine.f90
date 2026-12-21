@@ -16,7 +16,7 @@ subroutine courant_fine(ilevel)
   real(dp)::dt_lev,dx,vol,scale
   real(kind=8)::mass_loc,e_loc,momx_loc,momy_loc,momz_loc,dt_loc,gam_loc=1d0,mom_all
   real(kind=8)::mass_all,dt_all,gam_all=1d0,e_all,momx_all,momy_all,momz_all
-  real(kind=8),dimension(3)::comm_buffin,comm_buffout
+  real(kind=8),dimension(4)::comm_buffin,comm_buffout
   real(dp),dimension(1:nvector,1:nvar),save::uu
   real(dp),dimension(1:nvector,1:ndim),save::gg
   real(dp),dimension(1:nvector,1:nvar),save::q
