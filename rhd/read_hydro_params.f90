@@ -201,7 +201,7 @@ subroutine read_hydro_params(nml_ok)
      boundary_var(i,2)=lor**2*d_bound(i)*u_bound(i)*h
      boundary_var(i,3)=lor**2*d_bound(i)*v_bound(i)*h
      boundary_var(i,4)=lor**2*d_bound(i)*w_bound(i)*h
-     boundary_var(i,5)=lor**h*d_bound(i)*h-p_bound(i)
+     boundary_var(i,5)=lor**2*d_bound(i)*h-p_bound(i)
   end do
 
   !-----------------------------------
