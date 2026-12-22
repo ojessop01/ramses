@@ -129,6 +129,17 @@ subroutine read_params
   ! Read parameter blocks
   call read_run_params(1,nml_ok)  !should be read first
 
+  ! Send the token before the collective calls below
+#ifndef WITHOUTMPI
+  if(IOGROUPSIZE>0) then
+     if(mod(myid,IOGROUPSIZE)/=0 .and.(myid.lt.ncpu))then
+        dummy_io=1
+        call MPI_SEND(dummy_io,1,MPI_INTEGER,myid-1+1,tag, &
+             & MPI_COMM_WORLD,info2)
+     end if
+  endif
+#endif
+
   !-------------------------------------------------
   ! Read optional nrestart command-line argument
   !-------------------------------------------------
@@ -166,6 +177,16 @@ endif
 
 #ifndef WITHOUTMPI
   call MPI_BCAST(nrestart,1,MPI_INTEGER,0,MPI_COMM_WORLD,ierr)
+#endif
+
+  ! Wait for the token again to read the other namelist blocks
+#ifndef WITHOUTMPI
+  if(IOGROUPSIZE>0) then
+     if (mod(myid-1,IOGROUPSIZE)/=0) then
+        call MPI_RECV(dummy_io,1,MPI_INTEGER,myid-1-1,tag+1,&
+             & MPI_COMM_WORLD,MPI_STATUS_IGNORE,info2)
+     end if
+  endif
 #endif
 
   call read_amr_params(1,nml_ok)
@@ -264,7 +285,7 @@ endif
   if(IOGROUPSIZE>0) then
      if(mod(myid,IOGROUPSIZE)/=0 .and.(myid.lt.ncpu))then
         dummy_io=1
-        call MPI_SEND(dummy_io,1,MPI_INTEGER,myid-1+1,tag, &
+        call MPI_SEND(dummy_io,1,MPI_INTEGER,myid-1+1,tag+1, &
              & MPI_COMM_WORLD,info2)
      end if
   endif
