@@ -3181,7 +3181,7 @@ subroutine make_galaxies()
     enddo
   endif
 
-#ifndef WHITOUTMPI
+#ifndef WITHOUTMPI
   call boundary_peak_dp(mpeak)
 #endif
 
