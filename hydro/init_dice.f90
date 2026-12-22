@@ -1258,7 +1258,7 @@ subroutine kill_gas_part(ilevel)
                  end if
                  ip=ip+1
                  ind_part(ip)=ipart
-                 ind_grid_part(ip)=ig
+                 ind_grid_part(ip)=igrid
               endif
               if(ip==nvector)then
                  call remove_list(ind_part,ind_grid_part,ip)
@@ -1284,6 +1284,8 @@ subroutine kill_gas_part(ilevel)
 #ifndef WITHOUTMPI
   ! Give an array of number of gas on each cpu available to all cpus
   call MPI_ALLREDUCE(npart_cpu,npart_cpu_all,ncpu,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+  npart_cpu_all=npart_cpu
 #endif
   npart_all=sum(npart_cpu_all(1:ncpu))
   if(npart_all>0) then
@@ -1297,6 +1299,8 @@ npart_cpu(myid)=npart
 #ifndef WITHOUTMPI
   ! Give an array of number of gas on each cpu available to all cpus
   call MPI_ALLREDUCE(npart_cpu,npart_cpu_all,ncpu,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
+#else
+  npart_cpu_all=npart_cpu
 #endif
   npart_all=sum(npart_cpu_all(1:ncpu))
   if(npart_all>0) then
@@ -1327,6 +1331,7 @@ npart_cpu(myid)=npart
            end do
            npart_cpu(myid)=npart_cpu(myid)+npart2
         endif
+        igrid=next(igrid)   ! Go to next grid
      end do
   end do
 
