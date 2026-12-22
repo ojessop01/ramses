@@ -202,6 +202,10 @@ subroutine init_sink
                            svg1,co,svg2,co,svg3,co, &
                            sm2,co,dmf,co,slevel
         nsink=nsink+1
+        if(nsink>nsinkmax)then
+           if(myid==1)write(*,*)'Error: nsink exceeds nsinkmax (',nsinkmax,')'
+           call clean_stop
+        endif
         idsink(nsink)=sid
         msink(nsink)=sm1
         xsink(nsink,1)=sx1
@@ -296,6 +300,10 @@ subroutine init_sink
      do
         read(10,*,end=103)sm1,sx1,sx2,sx3,sv1,sv2,sv3,sl1,sl2,sl3,sm2,dmf
         nsink=nsink+1
+        if(nsink>nsinkmax)then
+           if(myid==1)write(*,*)'Error: nsink exceeds nsinkmax (',nsinkmax,')'
+           call clean_stop
+        endif
         nindsink=nindsink+1
         idsink(nsink)=nindsink
         msink(nsink)=sm1
