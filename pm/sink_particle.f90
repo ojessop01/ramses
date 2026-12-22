@@ -547,7 +547,7 @@ subroutine kill_entire_cloud(ilevel)
                  end if
                  ip=ip+1
                  ind_part(ip)=ipart
-                 ind_grid_part(ip)=ig
+                 ind_grid_part(ip)=igrid
               endif
               if(ip==nvector)then
                  call remove_list(ind_part,ind_grid_part,ip)
