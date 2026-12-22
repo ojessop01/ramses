@@ -3692,6 +3692,10 @@ subroutine fill_matrix(mat, key, tar, np, act)
   ! add new first value
   if (mat%cnt(key) == 0) then
     if (act/='inv') then
+      if (mat%mat_free_ind > size(mat%clmp_id)) then
+        write(*,*) 'Error in fill_matrix: prog_desc_mat capacity exceeded'
+        call clean_stop
+      endif
       mat%first(key) = mat%mat_free_ind
       mat%clmp_id(mat%mat_free_ind) = tar
       mat%cnt(key) = mat%cnt(key) + 1
@@ -3735,6 +3739,10 @@ subroutine fill_matrix(mat, key, tar, np, act)
 
   ! if you didn't find anything, add new value
   if (act /= 'inv') then
+    if (mat%mat_free_ind > size(mat%clmp_id)) then
+      write(*,*) 'Error in fill_matrix: prog_desc_mat capacity exceeded'
+      call clean_stop
+    endif
     mat%next(itar) = mat%mat_free_ind
     mat%clmp_id(mat%mat_free_ind) = tar
     mat%cnt(key) = mat%cnt(key) + 1
