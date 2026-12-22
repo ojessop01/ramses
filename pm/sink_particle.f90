@@ -2524,6 +2524,11 @@ subroutine clean_merged_sinks
            dmfsink(j)=dmfsink(j+1)
            xsink(j,1:ndim)=xsink(j+1,1:ndim)
            vsink(j,1:ndim)=vsink(j+1,1:ndim)
+           vsold(j,1:ndim,:)=vsold(j+1,1:ndim,:)
+           vsnew(j,1:ndim,:)=vsnew(j+1,1:ndim,:)
+           fsink(j,1:ndim)=fsink(j+1,1:ndim)
+           fsink_partial(j,1:ndim,:)=fsink_partial(j+1,1:ndim,:)
+           graddescent_over_dt(j)=graddescent_over_dt(j+1)
            lsink(j,1:ndim)=lsink(j+1,1:ndim)
            new_born(j)=new_born(j+1)
            tsink(j)=tsink(j+1)
@@ -2546,6 +2551,11 @@ subroutine clean_merged_sinks
         dmfsink(nsink+1)=0d0
         xsink(nsink+1,1:ndim)=0d0
         vsink(nsink+1,1:ndim)=0d0
+        vsold(nsink+1,1:ndim,:)=0d0
+        vsnew(nsink+1,1:ndim,:)=0d0
+        fsink(nsink+1,1:ndim)=0d0
+        fsink_partial(nsink+1,1:ndim,:)=0d0
+        graddescent_over_dt(nsink+1)=0d0
         lsink(nsink+1,1:ndim)=0d0
         new_born(nsink+1)=.false.
         tsink(nsink+1)=0d0
