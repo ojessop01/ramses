@@ -127,6 +127,7 @@ subroutine init_poisson
               write(*,*)'File poisson.tmp is not compatible'
               write(*,*)'Found   =',numbl2,' for level ',ilevel2
               write(*,*)'Expected=',ncache,' for level ',ilevel
+              call clean_stop
            end if
            if(ncache>0)then
               allocate(ind_grid(1:ncache))
