@@ -23,7 +23,11 @@ subroutine load_balance
   integer::igrid,ncache,ilevel,i,ind,info
   integer::idim,ivar,icpu,jcpu,kcpu
   integer::nxny,ix,iy,iz,iskip
+#ifdef LONGINT
+  integer(kind=8),dimension(nlevelmax,3)::comm_buffin,comm_buffout
+#else
   integer,dimension(nlevelmax,3)::comm_buffin,comm_buffout
+#endif
 #endif
 
   if(ncpu==1)return
@@ -189,9 +193,15 @@ subroutine load_balance
      comm_buffin(ilevel,2)=numbl(myid,ilevel)
      comm_buffin(ilevel,3)=numbl(myid,ilevel)
   end do
+#ifdef LONGINT
+  call MPI_ALLREDUCE(comm_buffin(1,1),comm_buffout(1,1),nlevelmax,MPI_INTEGER8,MPI_SUM,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(comm_buffin(1,2),comm_buffout(1,2),nlevelmax,MPI_INTEGER8,MPI_MIN,MPI_COMM_WORLD,info)
+  call MPI_ALLREDUCE(comm_buffin(1,3),comm_buffout(1,3),nlevelmax,MPI_INTEGER8,MPI_MAX,MPI_COMM_WORLD,info)
+#else
   call MPI_ALLREDUCE(comm_buffin(1,1),comm_buffout(1,1),nlevelmax,MPI_INTEGER,MPI_SUM,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(comm_buffin(1,2),comm_buffout(1,2),nlevelmax,MPI_INTEGER,MPI_MIN,MPI_COMM_WORLD,info)
   call MPI_ALLREDUCE(comm_buffin(1,3),comm_buffout(1,3),nlevelmax,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
+#endif
   call MPI_ALLREDUCE(used_mem        ,used_mem_tot     ,1        ,MPI_INTEGER,MPI_MAX,MPI_COMM_WORLD,info)
   do ilevel=1,nlevelmax
      numbtot(1,ilevel)=comm_buffout(ilevel,1)
