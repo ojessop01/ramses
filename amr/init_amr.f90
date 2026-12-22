@@ -320,7 +320,7 @@ subroutine init_amr
      ! Check compatibility with current parameters
      if((ndim2.ne.ndim).or.(nx2.ne.nx).or.(ny2.ne.ny).or.(nz2.ne.nz).or.&
           & (nboundary2.ne.nboundary).or.(nlevelmax2>nlevelmax).or.&
-          & (ngrid_current>=ngridmax))then
+          & (ngrid_current>ngridmax))then
         write(*,*)'File amr.tmp is not compatible with namelist'
         write(*,*)'         ndim   nx   ny   nz nlevelmax   ngridmax nboundary'
         write(*,'("amr.tmp  =",4(I4,1x),5x,I4,4x,I4,3x,I8)')&
@@ -395,12 +395,18 @@ subroutine init_amr
      end if
      ! Read free memory
      read(ilun)headf,tailf,numbf,used_mem,used_mem_tot
-     headf=ngrid_current+1
-     tailf=ngridmax
-     numbf=ngridmax-ngrid_current
+     if(ngrid_current<ngridmax)then
+        headf=ngrid_current+1
+        tailf=ngridmax
+        numbf=ngridmax-ngrid_current
+        prev(headf)=0
+        next(tailf)=0
+     else
+        headf=0
+        tailf=0
+        numbf=0
+     end if
      used_mem=ngridmax-numbf
-     prev(headf)=0
-     next(tailf)=0
      ! Read cpu boundaries
      read(ilun)ordering2
      if(ordering2.ne.ordering)then

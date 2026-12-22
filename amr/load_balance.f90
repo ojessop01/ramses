@@ -1634,18 +1634,24 @@ subroutine defrag
         end if
      end do
   end do
-  headf=ngrid2+1
-  tailf=ngridmax
-  numbf=ngridmax-ngrid2
+  if(ngrid2<ngridmax)then
+     headf=ngrid2+1
+     tailf=ngridmax
+     numbf=ngridmax-ngrid2
+     prev(headf)=0
+     next(tailf)=0
+     do i=ngrid2+2,ngridmax
+        prev(i)=i-1
+     end do
+     do i=ngrid2+1,ngridmax-1
+        next(i)=i+1
+     end do
+  else
+     headf=0
+     tailf=0
+     numbf=0
+  end if
   used_mem=ngridmax-numbf
-  prev(headf)=0
-  next(tailf)=0
-  do i=ngrid2+2,ngridmax
-     prev(i)=i-1
-  end do
-  do i=ngrid2+1,ngridmax-1
-     next(i)=i+1
-  end do
 
   do i=1,nlevelmax
      call build_comm(i)
