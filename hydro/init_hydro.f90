@@ -93,7 +93,9 @@ subroutine init_hydro
         write(*,*)'Restart - Non-thermal pressure / Passive scalar mapping'
         write(*,'(A50)')"__________________________________________________"
         do i=1,nvar2-nhydro
-            if(remap_pscalar(i).gt.0) then
+            if(i.gt.nvar-nhydro) then
+               write(*,'(A,I3,A)') ' Restart var',i+nhydro,' read but not loaded'
+            else if(remap_pscalar(i).gt.0) then
                write(*,'(A,I3,A,I3)') ' Restart var',i+nhydro,' loaded in var',remap_pscalar(i)
             else if(remap_pscalar(i).gt.-1)then
                write(*,'(A,I3,A)') ' Restart var',i+nhydro,' read but not loaded'
@@ -202,10 +204,11 @@ subroutine init_hydro
 #if NVAR>NHYDRO+NENER
                  ! Read passive scalars if any
                  do ivar=nhydro+1+nener,max(nvar2,nvar)
-                    if(remap_pscalar(ivar-nhydro).gt.-1) read(ilun)xx
                     if(ivar.gt.nvar)then
-                       continue
+                       read(ilun)xx
+                       cycle
                     endif
+                    if(remap_pscalar(ivar-nhydro).gt.-1) read(ilun)xx
                     if(remap_pscalar(ivar-nhydro).gt.0)then
                        if (read_conservative) then
                           call scatter_conservative_to_uold(ind_grid, iskip, remap_pscalar(ivar-nhydro), xx, ncache)
