@@ -702,7 +702,7 @@ SUBROUTINE find_speed_info(qvar,vel_info)
 #endif
 
   d2 = half*(B2/d+c2)
-  cf = sqrt( d2 + sqrt(d2**2-c2*A*A/d) )
+  cf = sqrt( d2 + sqrt(max(d2**2-c2*A*A/d,zero)) )
   vel_info = cf+abs(u)
 
 END SUBROUTINE find_speed_info
@@ -736,7 +736,7 @@ SUBROUTINE find_speed_fast(qvar,vel_info)
   end do
 #endif
   d2 = half*(B2/d+c2)
-  cf = sqrt( d2 + sqrt(d2**2-c2*A*A/d) )
+  cf = sqrt( d2 + sqrt(max(d2**2-c2*A*A/d,zero)) )
   vel_info = cf
 
 END SUBROUTINE find_speed_fast
