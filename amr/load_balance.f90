@@ -317,7 +317,7 @@ subroutine cmp_new_cpu_map
   real(qdp),dimension(0:ndomain)::bound_key_loc
   integer,dimension(1:nvector),save::dom
   real(qdp),dimension(1:nvector),save::order_min,order_max
-  integer,dimension(1:MAXLEVEL),save::niter_cost
+  integer(kind=8),dimension(1:MAXLEVEL),save::niter_cost
 
   real(dp),dimension(1:1,1:ndim),save :: xx_tmp
   integer,dimension(1:1),save :: c_tmp
@@ -332,13 +332,12 @@ subroutine cmp_new_cpu_map
 
   ! Compute time step related cost
   if(cost_weighting)then
-     niter_cost(levelmin)=1
-     if (nlevelmax - levelmin - 1 > 31) write(*,*) 'Warning load_balance: niter_cost may need to become a kind=8 integer'
+     niter_cost(levelmin)=1_8
      do ilevel=levelmin+1,nlevelmax
-        niter_cost(ilevel)=nsubcycle(ilevel-1)*niter_cost(ilevel-1)
+        niter_cost(ilevel)=int(nsubcycle(ilevel-1),kind=8)*niter_cost(ilevel-1)
      end do
   else
-     niter_cost(levelmin:nlevelmax)=1
+     niter_cost(levelmin:nlevelmax)=1_8
   endif
 
   if(verbose) print *,"Entering cmp_new_cpu_map"
@@ -455,12 +454,12 @@ subroutine cmp_new_cpu_map
                           flag1(ncell)=flag1(ncell)+numbp(ind_grid(i))
                        endif
                     end if
-                    wflag = flag1(ncell)*niter_cost(ilevel)
-                    if (wflag > 2147483647) then
+                    wflag = int(flag1(ncell),kind=8)*niter_cost(ilevel)
+                    if (wflag > 2147483647_8) then
                        write(*,*) ' wrong type for flag1 --> change to integer kind=8: ',wflag
                        call clean_stop
                     endif
-                    flag1(ncell)=flag1(ncell)*niter_cost(ilevel)
+                    flag1(ncell)=int(wflag)
                     npart_sub(isub)=npart_sub(isub)+flag1(ncell)
                     hilbert_key(ncell)=order_max(ncell_loc)
                  end if
