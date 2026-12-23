@@ -421,12 +421,12 @@ subroutine load_tracers_bin_v1(ntot)
     !       4 | 5                 | number of particles N
     !       4 | 9                 | record end
     ! --------+-------------------+-----------------------
-    !       4 | 14                | record length
-    !       4 | 17                | tracer mass
-    !       4 | 21                | record end
+    !       4 | 13                | record length
+    !       8 | 17                | tracer mass
+    !       4 | 25                | record end
     ! --------+-------------------+-----------------------
-    !       4 | 25                | record length
-    !      8N | ix=29             | x
+    !       4 | 29                | record length
+    !      8N | ix=33             | x
     !       4 | ix+8N             | record end
     ! --------+-------------------+-----------------------
     !       4 | ix+8N+4           | record length
@@ -438,7 +438,7 @@ subroutine load_tracers_bin_v1(ntot)
     !       4 | iz+8N             | record end
 
     if (myid == 1) then
-       ix = 1 + 28
+       ix = 1 + 32
        iy = ix + ntot * 8 + 8
        iz = iy + ntot * 8 + 8
 
@@ -456,15 +456,15 @@ subroutine load_tracers_bin_v1(ntot)
        ! Read nbuffer elements from file
        if(myid == 1) then
           do j = 1, nbuffer
-             read(unit_in, pos=ix + 8*(j+jj-1)) xx1(j)
+             read(unit_in, pos=ix + 8*(j+jj-2)) xx1(j)
           end do
 
           do j = 1, nbuffer
-             read(unit_in, pos=iy + 8*(j+jj-1)) xx2(j)
+             read(unit_in, pos=iy + 8*(j+jj-2)) xx2(j)
           end do
 
           do j = 1, nbuffer
-             read(unit_in, pos=iz + 8*(j+jj-1)) xx3(j)
+             read(unit_in, pos=iz + 8*(j+jj-2)) xx3(j)
           end do
 
           do j = 1, nbuffer
@@ -479,7 +479,7 @@ subroutine load_tracers_bin_v1(ntot)
        call MPI_BCAST(xx2, nbuffer, MPI_DOUBLE_PRECISION, 0, MPI_COMM_WORLD, info)
        call MPI_BCAST(xx3, nbuffer, MPI_DOUBLE_PRECISION, 0, MPI_COMM_WORLD, info)
        call MPI_BCAST(ii,  nbuffer, MPI_INTEGER         , 0, MPI_COMM_WORLD, info)
-       call MPI_BCAST(ixx, nbuffer, MPI_INTEGER         , 0, MPI_COMM_WORLD, info)
+       call MPI_BCAST(ixx, nbuffer, MPI_INTEGER1        , 0, MPI_COMM_WORLD, info)
 #endif
        tmpxx(1:nbuffer, 1) = xx1(1:nbuffer) * boxlen
        tmpxx(1:nbuffer, 2) = xx2(1:nbuffer) * boxlen
