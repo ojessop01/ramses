@@ -62,9 +62,6 @@ subroutine calc_temp(NN,TT,dt_tot)
 
   alpha_ct = NN*kB/(gamma-1d0)
 
-  ! eps - a small offset of T to find gradient in T
-  eps = 1d-5
-
   iter  = 0
   time = 0
   do while (time < dt_tot)
@@ -75,6 +72,9 @@ subroutine calc_temp(NN,TT,dt_tot)
      endif
 
      TTold = TT
+
+     ! eps - a small offset of T to find gradient in T
+     eps = 1d-5
 
      ! Calculate cooling rate
      if (TT < 10035d0) then
