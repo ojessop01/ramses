@@ -964,6 +964,12 @@ SUBROUTINE athena_roe(qleft,qright,fmean,zero_flux)
   fmean(6) = half * fluxby
   fmean(7) = half * fluxmz
   fmean(8) = half * fluxbz
+  ! Internal energy flux (needed by pressure_fix), upwinded with the mass flux
+  if(fmean(1)>zero)then
+     fmean(nvar+1) = qleft (2)/(gamma-one)/qleft (1)*fmean(1)
+  else
+     fmean(nvar+1) = qright(2)/(gamma-one)/qright(1)*fmean(1)
+  endif
 #if NVAR>NHYDRO
   DO n=nhydro+1,nvar
      if(fmean(1)>0)then
