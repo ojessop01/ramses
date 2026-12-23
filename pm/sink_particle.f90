@@ -2284,10 +2284,10 @@ subroutine update_sink(ilevel)
 
         ! Gradient descent - Barzilai&Borwein-like
         if (sink_descent) then
-           xsink_graddescent(1:nsink,1:ndim)=0.0
+           xsink_graddescent(isink,1:ndim)=0.0
            fsink_norm=NORM2(fsink(isink,1:ndim))
            gamma_grad_descent = 0.0d0
-           graddescent_over_dt = 0.0d0
+           graddescent_over_dt(isink) = 0.0d0
            if (.not. new_born(isink))then
               do idim=1,ndim
                  gamma_grad_descent = gamma_grad_descent + (xsink(isink,idim)-xsinkold(isink,idim))*(fsink(isink,idim)-fsinkold(isink,idim))
