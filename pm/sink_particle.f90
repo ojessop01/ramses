@@ -2197,6 +2197,15 @@ subroutine update_sink(ilevel)
                  vsink(isink,1:ndim) = vcom(1:3)
                  lsink(isink,1:ndim) = lcom(1:ndim)+lsink(isink,1:ndim)+lsink(jsink,1:ndim)
                  tsink(isink)        = min(tsink(isink),tsink(jsink))
+                 ! check whether there are stellar particles attached to the merged sinks
+                 if(stellar)then
+                     do istellar = 1, nstellar
+                         if(id_stellar(istellar).eq.idsink(jsink) .or. &
+                              & id_stellar(istellar).eq.idsink(isink))then
+                             id_stellar(istellar) = min(idsink(isink),idsink(jsink))
+                         endif
+                     end do
+                 endif
                  idsink(isink)       = min(idsink(isink),idsink(jsink))
 
                  ! Store jump in new sink coordinates
@@ -2212,15 +2221,6 @@ subroutine update_sink(ilevel)
                  delta_mass(jsink)=0
                  delta_mass_lev(jsink,:)=0d0
                  ok_blast_agn_lev(jsink,:)=.false.
-
-                 ! check whether there are stellar particles attached to the merged in sink
-                 if(stellar)then
-                     do istellar = 1, nstellar
-                         if(id_stellar(istellar).eq.idsink(jsink))then
-                             id_stellar(istellar) = idsink(isink)
-                         endif
-                     end do
-                 endif
 
               end if
            end if
