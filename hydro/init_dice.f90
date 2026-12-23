@@ -510,7 +510,7 @@ subroutine init_gas_cic(ind_cell,ind_part,ind_grid_part,x0,ng,np,ilevel)
            endif
         endif
         ! Update passive scalar mask
-        if(ic_mask_ptype.gt.-1) then
+        if(ic_mask_ptype.gt.-1 .and. igrid(j,ind).gt.0) then
             uold(indp(j,ind),ivar_refine)=uold(indp(j,ind),ivar_refine)+mp(ind_part(j))*vol(j,ind)/vol_loc(j)*maskp(ind_part(j))
         endif
      end do
@@ -653,7 +653,7 @@ subroutine init_gas_ngp(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
         endif
      endif
      ! Update passive scalar mask
-     if(ic_mask_ptype.gt.-1) then
+     if(ic_mask_ptype.gt.-1 .and. igrid(j).gt.0) then
        uold(indp(j),ivar_refine)=uold(indp(j),ivar_refine)+mp(ind_part(j))/vol_loc(j)*maskp(ind_part(j))
      endif
   end do
