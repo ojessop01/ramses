@@ -20,7 +20,7 @@ subroutine init_tracer
 #ifndef WITHOUTMPI
     ! Broadcast the number of particles for the id of the tracers
 #ifdef LONGINT
-    call MPI_ALLREDUCE(npart, npart_tot, 1, MPI_INTEGER8, MPI_SUM, MPI_COMM_WORLD, info)
+    call MPI_ALLREDUCE(int(npart, i8b), npart_tot, 1, MPI_INTEGER8, MPI_SUM, MPI_COMM_WORLD, info)
 #else
     call MPI_ALLREDUCE(npart, npart_tot, 1, MPI_INTEGER, MPI_SUM, MPI_COMM_WORLD, info)
 #endif
