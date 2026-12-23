@@ -491,6 +491,7 @@ subroutine create_prog_desc_links()
   p2d_links%ntrace = 0
   allocate(p2d_links%next(1:10*npeaks_max))
   p2d_links%next = 0
+  p2d_links%mat_free_ind = 1
 
 
 
@@ -761,6 +762,7 @@ subroutine create_prog_desc_links()
   d2p_links%ntrace = 0
   allocate(d2p_links%next(1:10*npeaks_max))
   d2p_links%next = 0
+  d2p_links%mat_free_ind = 1
 
 
   do iprog = 1, nprogs
