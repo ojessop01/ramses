@@ -519,11 +519,15 @@ subroutine cmp_new_cpu_map
         do ind_long=1,ncell_sub(isub)
            cell_cost=dble(flag1(flag2(ind_long+ncell_loc)))
            local_cost=local_cost+cell_cost
+           do while(i <= ndomain)
+              if(incost_new(i)<local_cost)then
+                 bound_key_loc(i)=hilbert_key(ind_long+ncell_loc)
+                 i=i+1
+              else
+                 exit
+              endif
+           end do
            if (i > ndomain) exit
-           if(incost_new(i)<local_cost)then
-              bound_key_loc(i)=hilbert_key(ind_long+ncell_loc)
-              i=i+1
-           endif
         end do
      end if
      ncell_loc=ncell_loc+ncell_sub(isub)
