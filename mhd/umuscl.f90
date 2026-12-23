@@ -214,7 +214,7 @@ SUBROUTINE  trace1d(q,qm,qp,dx,dt,ngrid)
   REAL(dp)::dtdx
   REAL(dp)::r, u, v, w, p, A, B, C
   REAL(dp)::drx, dux, dvx, dwx, dpx, dAx, dBx, dCx
-  REAL(dp)::sr0, su0=0, sv0=0, sw0=0, sp0, sA0, sB0, sC0
+  REAL(dp)::sr0, su0, sv0, sw0, sp0, sA0, sB0, sC0
 #if NENER>0
   real(dp),dimension(1:nener)::e, dex, se0
 #endif
@@ -265,6 +265,7 @@ SUBROUTINE  trace1d(q,qm,qp,dx,dt,ngrid)
 
               ! Source terms (including transverse derivatives)
               sr0 = -u*drx-r*dux
+              su0 = zero; sv0 = zero; sw0 = zero
               if(ischeme.ne.1)then
               su0 = -u*dux-(dpx+B*dBx+C*dCx)/r
               sv0 = -u*dvx+(A*dBx)/r
@@ -385,7 +386,7 @@ SUBROUTINE trace2d(q,bf,dbf,qm,qp,qRT,qRB,qLT,qLB,dx,dy,dt,ngrid)
   REAL(dp)::ELL, ELR, ERL, ERR
   REAL(dp)::drx, dux, dvx, dwx, dpx, dBx, dCx
   REAL(dp)::dry, duy, dvy, dwy, dpy, dAy, dCy
-  REAL(dp)::sr0, su0=0, sv0=0, sw0=0, sp0, sC0
+  REAL(dp)::sr0, su0, sv0, sw0, sp0, sC0
   REAL(dp)::AL, AR, BL, BR
   REAL(dp)::dALy, dARy, dBLx, dBRx
   REAL(DP)::sAL0, sAR0, sBL0, sBR0
@@ -502,6 +503,7 @@ SUBROUTINE trace2d(q,bf,dbf,qm,qp,qRT,qRB,qLT,qLB,dx,dy,dt,ngrid)
 
               ! Source terms (including transverse derivatives)
               sr0 = (-u*drx-dux*r)*dtdx + (-v*dry-dvy*r)*dtdy
+              su0 = zero; sv0 = zero; sw0 = zero
               if(ischeme.ne.1)then
               su0 = (-u*dux-(dpx+B*dBx+C*dCx)/r)*dtdx + (-v*duy+B*dAy/r)*dtdy
               sv0 = (-u*dvx+A*dBx/r)*dtdx + (-v*dvy-(dpy+A*dAy+C*dCy)/r)*dtdy
@@ -727,7 +729,7 @@ SUBROUTINE trace3d(q,bf,dbf,qm,qp,qRT,qRB,qLT,qLB,dx,dy,dz,dt,ngrid)
   REAL(dp)::drx, dux, dvx, dwx, dpx, dBx, dCx
   REAL(dp)::dry, duy, dvy, dwy, dpy, dAy, dCy
   REAL(dp)::drz, duz, dvz, dwz, dpz, dAz, dBz
-  REAL(dp)::sr0, su0=0, sv0=0, sw0=0, sp0
+  REAL(dp)::sr0, su0, sv0, sw0, sp0
   REAL(dp)::AL, AR, BL, BR, CL, CR
   REAL(dp)::dALy, dARy, dALz, dARz
   REAL(dp)::dBLx, dBRx, dBLz, dBRz
@@ -893,6 +895,7 @@ SUBROUTINE trace3d(q,bf,dbf,qm,qp,qRT,qRB,qLT,qLB,dx,dy,dz,dt,ngrid)
 
               ! Source terms (including transverse derivatives)
               sr0 = (-u*drx-dux*r)*dtdx + (-v*dry-dvy*r)*dtdy + (-w*drz-dwz*r)*dtdz
+              su0 = zero; sv0 = zero; sw0 = zero
               if(ischeme.ne.1)then
               su0 = (-u*dux-(dpx+B*dBx+C*dCx)/r)*dtdx + (-v*duy+B*dAy/r)*dtdy + (-w*duz+C*dAz/r)*dtdz
               sv0 = (-u*dvx+A*dBx/r)*dtdx + (-v*dvy-(dpy+A*dAy+C*dCy)/r)*dtdy + (-w*dvz+C*dBz/r)*dtdz
